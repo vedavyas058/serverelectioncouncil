@@ -8,12 +8,12 @@
     :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #17243a; background: #eaf1f8; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #dfeefa, #f5f8fc 55%, #dce8f2); }
-    main { width: min(100%, 460px); padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
+    main { width: min(100%, 480px); padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
     h1 { margin: 0 0 8px; color: #123a62; font-size: 1.75rem; }
     .intro { margin: 0 0 24px; color: #536579; line-height: 1.5; }
     label { display: block; margin: 16px 0 6px; font-weight: 650; }
-    input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9c8d8; border-radius: 8px; font: inherit; }
-    input:focus { outline: 3px solid #2d83ca33; border-color: #2877b8; }
+    input, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9c8d8; border-radius: 8px; font: inherit; background: white; }
+    input:focus, select:focus { outline: 3px solid #2d83ca33; border-color: #2877b8; }
     button { width: 100%; min-height: 46px; margin-top: 18px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1767a5; color: white; font: inherit; font-weight: 700; cursor: pointer; }
     button:hover { background: #0e548c; }
     button:disabled { opacity: .6; cursor: wait; }
@@ -29,85 +29,104 @@
 <body>
   <main>
     <h1>Student sign in</h1>
-    <p class="intro">Enter your student registration number, email, and phone. We’ll send one sign-in code to each contact method you provide.</p>
-
+    <p class="intro">Choose your college or university and enter your registration number. We’ll send one sign-in code to the email on the official student roster.</p>
     <form id="requestForm">
+      <label for="institutionType">Institution category</label>
+      <select id="institutionType" required>
+        <option value="">Choose college or university</option>
+        <option value="College">College</option>
+        <option value="University">University</option>
+      </select>
+      <label for="institutionName">College or university name</label>
+      <select id="institutionName" required disabled>
+        <option value="">Choose institution category first</option>
+      </select>
       <label for="registrationNumber">Student registration number</label>
       <input id="registrationNumber" name="registrationNumber" autocomplete="username" maxlength="24" required />
-
-      <label for="email">Student email</label>
-      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
-
-      <label for="phone">Phone number</label>
-      <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+15551234567" pattern="\+[1-9][0-9]{7,14}" required />
-      <p class="hint">Include the country code. You will receive a separate code by email and SMS.</p>
-
-      <button id="sendButton" type="submit">Send email and SMS codes</button>
+      <p class="hint">The roster name, registration number, institution and email are managed by the election admin. Email verification alone does not add someone to the voter roster.</p>
+      <button id="sendButton" type="submit">Send email code</button>
     </form>
-
     <form id="verifyForm" class="hidden">
-      <label for="emailCode">Code sent by email</label>
+      <label for="emailCode">Code sent to your roster email</label>
       <input id="emailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
-
-      <label for="phoneCode">Code sent by SMS</label>
-      <input id="phoneCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required />
-
       <button id="verifyButton" type="submit">Verify and enter election</button>
     </form>
     <p id="status" role="status" aria-live="polite"></p>
   </main>
-
   <script>
     const requestForm = document.getElementById('requestForm');
     const verifyForm = document.getElementById('verifyForm');
     const statusText = document.getElementById('status');
     const sendButton = document.getElementById('sendButton');
     const verifyButton = document.getElementById('verifyButton');
+    const institutionType = document.getElementById('institutionType');
+    const institutionName = document.getElementById('institutionName');
+    let resendTimer;
 
     function showStatus(message, isError = false) {
       statusText.textContent = message;
       statusText.classList.toggle('error', isError);
     }
 
+    async function loadInstitutions() {
+      try {
+        const response = await fetch('/api/institutions');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Roster is not configured yet.');
+        institutionType.addEventListener('change', () => {
+          institutionName.replaceChildren(new Option('Choose your institution', ''));
+          result.institutions.filter((item) => item.institutionType === institutionType.value)
+            .forEach((item) => institutionName.add(new Option(item.institutionName, item.institutionName)));
+          institutionName.disabled = !institutionType.value || institutionName.options.length === 1;
+          if (institutionName.disabled) showStatus('No active roster is available for that category yet.', true);
+          else showStatus('');
+        });
+        if (result.institutions.length === 0) showStatus('The election admin needs to add the official student roster first.', true);
+      } catch (error) {
+        showStatus(error.message, true);
+      }
+    }
+    loadInstitutions();
+
     function startResendTimer() {
       let seconds = 60;
       sendButton.disabled = true;
-      sendButton.textContent = `Resend codes in ${seconds}s`;
-      const timer = window.setInterval(() => {
+      sendButton.textContent = `Resend email code in ${seconds}s`;
+      window.clearInterval(resendTimer);
+      resendTimer = window.setInterval(() => {
         seconds -= 1;
         if (seconds <= 0) {
-          window.clearInterval(timer);
+          window.clearInterval(resendTimer);
           sendButton.disabled = false;
-          sendButton.textContent = 'Resend email and SMS codes';
+          sendButton.textContent = 'Resend email code';
           return;
         }
-        sendButton.textContent = `Resend codes in ${seconds}s`;
+        sendButton.textContent = `Resend email code in ${seconds}s`;
       }, 1000);
     }
 
     requestForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       sendButton.disabled = true;
-      showStatus('Sending codes…');
+      showStatus('Sending your email code…');
       try {
         const response = await fetch('/api/otp/request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             registrationNumber: document.getElementById('registrationNumber').value.trim(),
-            email: document.getElementById('email').value.trim(),
-            phone: document.getElementById('phone').value.trim(),
+            institutionType: institutionType.value,
+            institutionName: institutionName.value,
           }),
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not send codes.');
+        if (!response.ok) throw new Error(result.error || 'Could not send the code.');
         verifyForm.classList.remove('hidden');
         document.getElementById('emailCode').focus();
         showStatus(result.message);
         startResendTimer();
       } catch (error) {
         sendButton.disabled = false;
-        sendButton.textContent = 'Send email and SMS codes';
+        sendButton.textContent = 'Send email code';
         showStatus(error.message, true);
       }
     });
@@ -115,19 +134,17 @@
     verifyForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       verifyButton.disabled = true;
-      showStatus('Checking both codes…');
+      showStatus('Checking your code…');
       try {
         const response = await fetch('/api/otp/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             registrationNumber: document.getElementById('registrationNumber').value.trim(),
             emailCode: document.getElementById('emailCode').value.trim(),
-            phoneCode: document.getElementById('phoneCode').value.trim(),
           }),
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not verify codes.');
+        if (!response.ok) throw new Error(result.error || 'Could not verify the code.');
         localStorage.setItem('loggedInUser', result.registrationNumber);
         localStorage.setItem('loggedIn', 'true');
         window.location.assign('/election');

@@ -5,13 +5,54 @@ GitHub project: [vedavyas058/serverelectioncouncil](https://github.com/vedavyas0
 Live app: [serverelectioncouncil.vercel.app](https://serverelectioncouncil.vercel.app)  
 Render backend: [student-election-council-vu.onrender.com](https://student-election-council-vu.onrender.com)
 
-## Student app features
+## Features
 
-- Email and SMS OTP sign-in with a resend countdown and clear delivery errors.
-- Searchable candidate profiles and a searchable ballot with a choice confirmation step.
-- Responsive navy, teal, and mint styling, keyboard focus states, and reduced-motion support.
-- Candidate tally chart and CSV export for the existing browser-based demo results.
-- Server-checked sign-in cookie for the election page and a working logout that clears it.
+- Student sign-in uses one email OTP sent only to the address on the admin-maintained roster. No SMS provider or phone OTP is used because the project has no budget for paid SMS delivery.
+- Students choose a college/university category and institution before sign-in. The available institutions come from active roster records.
+- Registration numbers and student emails are unique in the server database. OTP requests must match the official roster’s registration number and institution; students cannot choose a replacement email at sign-in.
+- The server records ballots and allows one ballot per active registration number across browsers and devices. Candidate choices are stored separately from student records, while admins can see participation status.
+- A password-protected admin portal can add roster entries, review names/emails/institutions and voting status, disable invalid entries, and see totals by institution.
+- Responsive navy, teal, and mint styling, candidate search, ballot confirmation, and a resend countdown.
+
+## Free services and limitations
+
+The project uses the free Render web service and can use a free Supabase Postgres database. Free hosting services have limits: Render sleeps after inactivity, and Supabase can pause a low-activity free project. Keep this in mind before relying on the site for a scheduled election. A standard Gmail account also has sending limits. There is no SMS OTP because a service that sends to all students is not reliably free.
+
+Supabase Free currently includes a 500 MB database and can pause projects after a week of low activity. Render Free web services sleep after 15 minutes without traffic and can take about a minute to wake. Confirm current limits with the providers before an election:
+
+- [Supabase pricing](https://supabase.com/pricing)
+- [Supabase free project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+- [Render free service limits](https://render.com/docs/free)
+- [Gmail sending limits](https://support.google.com/mail/answer/22839)
+
+## Set up the free database
+
+Create a Supabase Free project. In the Supabase dashboard, open **SQL Editor**, paste in `schema.sql`, and run it once. In **Project Settings → API**, copy the project URL and the server-side `service_role` key. Add them to the Render service as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key private; the app uses it only from the Render backend.
+
+The app creates:
+
+- `election_students`: official names, registration numbers, roster emails, institution, active status, and whether a ballot was submitted.
+- `election_ballots`: candidate and institution totals without a registration number or email.
+
+The roster is the source of truth. Before students can sign in, the election admin must add each eligible student from the official list. This is how the app can reject an unknown name, a registration/email mismatch, or a student trying to switch emails. If an entry is invalid, disable it in the admin portal; the audit record stays in the database.
+
+## Configure email and admin access
+
+For Gmail, enable 2-Step Verification and create an App Password. Use the full sender address for `EMAIL` and the App Password for `EMAIL_PASSWORD`. Do not use your normal Gmail password. Never paste these values into GitHub or chat; set them directly in Render's Environment settings.
+
+Set these Render environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase `service_role` key |
+| `ADMIN_PASSWORD` | A long, unique password for the election admin portal |
+| `EMAIL` | Full Gmail sender address |
+| `EMAIL_PASSWORD` | Google App Password |
+| `OTP_SECRET` | Render-generated long random secret |
+| `NODE_ENV` | `production` |
+
+The admin opens `/admin.html` and signs in with `ADMIN_PASSWORD`. Do not share it with students. The admin portal shows roster identity and whether each student voted, but it does not show who they voted for.
 
 ## Run locally
 
@@ -23,29 +64,19 @@ cp .env.example .env
 npm start
 ```
 
-Open `http://localhost:5000/login.html`. Students request one code by email and a separate code by SMS, then enter both to receive an eight-hour, HTTP-only sign-in cookie.
+Open `http://localhost:5000/login.html`. A Postgres database and the environment values above are required for OTP, roster, ballot, and admin features.
 
-## Configure email and SMS
+## OTP and voting rules
 
-For Gmail, enable two-step verification and create an app password for the sender account. Put the sender address in `EMAIL` and the app password in `EMAIL_PASSWORD`. Do not use the normal Gmail account password.
-
-For SMS, create a Twilio account, use an approved sender number, and set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER`. Student phone numbers must be in international E.164 format, such as `+15551234567`. Twilio trial accounts may only send to verified destination numbers.
-
-Set a long random `OTP_SECRET` before deployment. Keep `.env` private and configure the same variables in the hosting provider's secret settings. Gmail and SMS delivery are unavailable until their credentials are set.
-
-## OTP behavior
-
-- Codes are generated on the server with a cryptographically secure random generator, expire after five minutes, and are stored as keyed hashes.
-- Both email and SMS codes must be correct. Codes are limited to five verification attempts, resend requests to the same registration number are limited to once per minute, and each IP address can request at most five sets in ten minutes.
-- The OTP request accepts a registration number plus email and phone supplied by the student. This prototype does not have an authoritative student directory, so it proves control of the supplied email and phone but does not prove that those contacts belong to the registration number. Before a real election, connect the request to a school-maintained roster and only send to the contacts on that roster.
-- Existing vote totals and one-vote-per-student checks are stored in browser local storage. OTP protects entry to the election page, but vote recording and results are not server-side or tamper-resistant. Do not use this prototype for a binding election without moving voting, eligibility, and admin results to a properly secured backend.
-
-## Configuration reference
-
-See `.env.example` for the required variable names. Never commit `.env`, provider credentials, or real student contact data.
+- Email codes are six digits, generated on the server, stored as keyed hashes, and expire after five minutes. There are five attempts per code, a one-minute resend delay, and an IP request limit.
+- OTP email goes to the roster email address; the student does not supply an alternate email during sign-in.
+- A student must be on the official roster and select the matching institution. Duplicate registration numbers and emails cannot be added. The database enforces one ballot per active registration number.
+- Ballots do not store a registration number. Student records store `voted_at` for duplicate prevention and admin participation review.
+- Disabling a voter prevents future access and keeps the roster/audit record. It does not erase a ballot already submitted.
+- This is a low-budget student project. The free hosting/database plans can sleep or pause, Gmail has sending limits, and free plans do not provide production election guarantees. Do not use it for a legally binding election without independent security review, authoritative roster checks, backup planning, and hosting suited to the election.
 
 ## Deploy to Render and Vercel
 
-The Render Blueprint in `render.yaml` runs the Express app, provides a health check, and creates a private random `OTP_SECRET`. Add the Gmail and Twilio values under the service's environment settings before students use the OTP form. The service is live at `https://student-election-council-vu.onrender.com`.
+The Render Blueprint in `render.yaml` runs the Express service, provides a health check, and generates `OTP_SECRET`. Add the Supabase URL and service-role key, admin password, and Gmail values in Render Environment settings. The service is at `https://student-election-council-vu.onrender.com`.
 
-The Vercel project serves the pages from `public/`. Its `/api/*` and `/election` rewrites point to `https://student-election-council-vu.onrender.com`, matching the Render Blueprint service name. The live app is `https://serverelectioncouncil.vercel.app`. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel. Import this same repository in Vercel with the repository root selected; the Vercel configuration sets the static output directory.
+The Vercel project serves pages from `public/`. Its `/api/*` and `/election` rewrites point to the Render backend. The live app is `https://serverelectioncouncil.vercel.app`. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel.

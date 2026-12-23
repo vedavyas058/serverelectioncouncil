@@ -159,10 +159,10 @@
         Welcome to the Student Council Election. Review the steps below, then choose and confirm one candidate:
       </p>
       <ol>
-        <li>Sign in with the codes sent to your student email and phone.</li>
+        <li>Sign in with the code sent to the email on the official roster.</li>
         <li>Review the candidates and select your preferred candidate.</li>
         <li>Check your choice before confirming.</li>
-        <li>Once confirmed, you cannot change your selection in this browser.</li>
+        <li>Your registration can submit one ballot. The server enforces this across browsers and devices.</li>
       </ol>
       <p>
         Please ensure you have read the candidate profiles before proceeding to vote. Your vote is confidential and will contribute to the democratic process of electing the student council.
@@ -175,19 +175,14 @@
 
     <div class="section hidden" id="candidateSelection">
       <h2>Select a Candidate</h2>
-      <p>Search the list, then select a candidate to preview your choice.</p>
+      <p id="institutionLabel">Search the list, then select a candidate to preview your choice.</p>
       <div class="search-row">
         <label for="ballotSearch">Search candidates</label>
         <input id="ballotSearch" type="search" placeholder="Search by candidate name" autocomplete="off" />
         <p id="ballotCount" aria-live="polite">Showing 4 candidates</p>
       </div>
       <p id="noBallotMatches" class="candidate-empty hidden">No candidate matches. Try a different search.</p>
-      <ul class="candidate-list">
-        <li><button type="button" class="candidate-item" onclick="selectCandidate('A Vivek')">A Vivek</button></li>
-        <li><button type="button" class="candidate-item" onclick="selectCandidate('B Harshit')">B Harshit</button></li>
-        <li><button type="button" class="candidate-item" onclick="selectCandidate('C Priya')">C Priya</button></li>
-        <li><button type="button" class="candidate-item" onclick="selectCandidate('D Nithin')">D Nithin</button></li>
-      </ul>
+      <ul class="candidate-list" id="candidateList"></ul>
     </div>
 
     <div class="section hidden" id="confirmation">
@@ -205,13 +200,38 @@
   </div>
 
   <script>
+    let session = null;
+    let selectedCandidate = '';
+    let hasVoted = false;
+
     (async function verifyElectionSession() {
       try {
         const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
         if (!response.ok) throw new Error('not signed in');
-        const session = await response.json();
+        session = await response.json();
         localStorage.setItem('loggedInUser', session.registrationNumber);
         localStorage.setItem('loggedIn', 'true');
+        const statusResponse = await fetch('/api/ballot/status', { credentials: 'same-origin' });
+        const result = await statusResponse.json();
+        if (!statusResponse.ok) throw new Error(result.error || 'Roster entry is unavailable.');
+        hasVoted = Boolean(result.votedAt);
+        document.getElementById('institutionLabel').textContent = `${result.fullName} · ${result.institutionType}: ${result.institutionName}`;
+        const list = document.getElementById('candidateList');
+        result.candidates.forEach((candidate) => {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'candidate-item';
+          button.textContent = candidate;
+          button.addEventListener('click', () => selectCandidate(candidate));
+          item.append(button);
+          list.append(item);
+        });
+        if (hasVoted) {
+          document.getElementById('instructions').classList.add('hidden');
+          document.getElementById('voteSuccess').classList.remove('hidden');
+          document.getElementById('message').innerText = 'A ballot has already been recorded for this registration number.';
+        }
       } catch {
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('loggedIn');
@@ -220,12 +240,12 @@
     })();
 
     const ballotSearch = document.getElementById('ballotSearch');
-    const ballotChoices = [...document.querySelectorAll('.candidate-item')];
     const ballotCount = document.getElementById('ballotCount');
     const noBallotMatches = document.getElementById('noBallotMatches');
     ballotSearch.addEventListener('input', () => {
       const query = ballotSearch.value.trim().toLocaleLowerCase();
       let visible = 0;
+      const ballotChoices = [...document.querySelectorAll('.candidate-item')];
       ballotChoices.forEach((choice) => {
         const matches = choice.textContent.toLocaleLowerCase().includes(query);
         choice.closest('li').classList.toggle('hidden', !matches);
@@ -234,16 +254,6 @@
       ballotCount.textContent = `Showing ${visible} of ${ballotChoices.length} candidates`;
       noBallotMatches.classList.toggle('hidden', visible !== 0);
     });
-
-    let votes = JSON.parse(localStorage.getItem('votes')) || {
-      "A Vivek": 0,
-      "B Harshit": 0,
-      "C Priya": 0,
-      "D Nithin": 0
-    };
-
-    let selectedCandidate = "";
-    let hasVoted = localStorage.getItem("voted_" + localStorage.getItem("loggedInUser")) === "true";
 
     function showCandidates() {
       if (hasVoted) {
@@ -259,26 +269,34 @@
     function selectCandidate(candidate) {
       selectedCandidate = candidate;
       document.getElementById("selectedCandidate").innerText = `You selected: ${candidate}`;
-      document.getElementById("studentID").innerText = `Your Registration Number: ${localStorage.getItem("loggedInUser")}`;
+      document.getElementById("studentID").innerText = 'One ballot is allowed for each active roster registration.';
       document.getElementById("candidateSelection").classList.add("hidden");
       document.getElementById("confirmation").classList.remove("hidden");
     }
 
-    function recordVote() {
+    async function recordVote() {
       if (hasVoted) {
         alert("You have already voted.");
         return;
       }
-      document.querySelectorAll("button").forEach(btn => btn.disabled = true);
-
-      votes[selectedCandidate]++;
-      localStorage.setItem("votes", JSON.stringify(votes));
-      localStorage.setItem("voted_" + localStorage.getItem("loggedInUser"), "true");
-      hasVoted = true;
-
-      document.getElementById("confirmation").classList.add("hidden");
-      document.getElementById("voteSuccess").classList.remove("hidden");
-      document.getElementById("message").innerText = `You voted for ${selectedCandidate}. Thank you!`;
+      const buttons = [...document.querySelectorAll('#confirmation button')];
+      buttons.forEach((btn) => { btn.disabled = true; });
+      try {
+        const response = await fetch('/api/ballot/vote', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidate: selectedCandidate }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not record your ballot.');
+        hasVoted = true;
+        document.getElementById('confirmation').classList.add('hidden');
+        document.getElementById('voteSuccess').classList.remove('hidden');
+        document.getElementById('message').innerText = result.message;
+      } catch (error) {
+        alert(error.message);
+        buttons.forEach((btn) => { btn.disabled = false; });
+      }
     }
   </script>
 </body>

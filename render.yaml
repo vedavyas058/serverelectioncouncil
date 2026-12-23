@@ -16,9 +16,9 @@ services:
         sync: false
       - key: EMAIL_PASSWORD
         sync: false
-      - key: TWILIO_ACCOUNT_SID
+      - key: SUPABASE_URL
         sync: false
-      - key: TWILIO_AUTH_TOKEN
+      - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: TWILIO_FROM_NUMBER
+      - key: ADMIN_PASSWORD
         sync: false
