@@ -111,6 +111,8 @@ async function supabaseRequest(resource, options = {}) {
     const error = new Error(`Supabase request failed (${response.status}).`);
     error.status = response.status;
     error.code = body?.code;
+    error.providerCode = response.headers.get('sb-error-code');
+    error.providerMessage = typeof body?.message === 'string' ? body.message.slice(0, 240) : undefined;
     throw error;
   }
   return body;
@@ -121,7 +123,12 @@ async function databaseRoute(res, action) {
     await ensureDatabase();
     return await action();
   } catch (error) {
-    console.error('Election database request failed:', error.message);
+    console.error('Election database request failed:', JSON.stringify({
+      message: error.message,
+      code: error.code,
+      providerCode: error.providerCode,
+      providerMessage: error.providerMessage,
+    }));
     return res.status(503).json({ error: 'Election records are unavailable. Check the database setup and try again.' });
   }
 }
