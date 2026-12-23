@@ -2,6 +2,9 @@
 
 GitHub project: [vedavyas058/serverelectioncouncil](https://github.com/vedavyas058/serverelectioncouncil)
 
+Live app: [serverelectioncouncil.vercel.app](https://serverelectioncouncil.vercel.app)  
+Render backend: [student-election-council-vu.onrender.com](https://student-election-council-vu.onrender.com)
+
 ## Student app features
 
 - Email and SMS OTP sign-in with a resend countdown and clear delivery errors.
@@ -43,6 +46,6 @@ See `.env.example` for the required variable names. Never commit `.env`, provide
 
 ## Deploy to Render and Vercel
 
-The Render Blueprint in `render.yaml` runs the Express app, provides a health check, and creates a private random `OTP_SECRET`. Import the repository in Render and deploy the Blueprint. Add the Gmail and Twilio values under the service's environment settings before students use the OTP form.
+The Render Blueprint in `render.yaml` runs the Express app, provides a health check, and creates a private random `OTP_SECRET`. Add the Gmail and Twilio values under the service's environment settings before students use the OTP form. The service is live at `https://student-election-council-vu.onrender.com`.
 
-The Vercel project serves the pages from `public/`. Its `/api/*` and `/election` rewrites point to `https://student-election-council-vu.onrender.com`, matching the Render Blueprint service name. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel. Import this same repository in Vercel with the repository root selected; the Vercel configuration sets the static output directory.
+The Vercel project serves the pages from `public/`. Its `/api/*` and `/election` rewrites point to `https://student-election-council-vu.onrender.com`, matching the Render Blueprint service name. The live app is `https://serverelectioncouncil.vercel.app`. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel. Import this same repository in Vercel with the repository root selected; the Vercel configuration sets the static output directory.
