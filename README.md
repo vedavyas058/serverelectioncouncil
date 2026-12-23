@@ -27,7 +27,7 @@ Supabase Free currently includes a 500 MB database and can pause projects after 
 
 ## Set up the free database
 
-Create a Supabase Free project. In the Supabase dashboard, open **SQL Editor**, paste in `schema.sql`, and run it once. In **Project Settings → API**, copy the project URL and the server-side `service_role` key. Add them to the Render service as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key private; the app uses it only from the Render backend.
+Create a Supabase Free project. In the Supabase dashboard, open **SQL Editor**, paste in `schema.sql`, and run it once. In **Project Settings → API Keys**, copy the project URL and create a server-only **secret API key**. Add them to the Render service as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep the secret key private; the app uses it only from the Render backend.
 
 The app creates:
 
@@ -77,6 +77,6 @@ Open `http://localhost:5000/login.html`. A Postgres database and the environment
 
 ## Deploy to Render and Vercel
 
-The Render Blueprint in `render.yaml` runs the Express service, provides a health check, and generates `OTP_SECRET`. Add the Supabase URL and service-role key, admin password, and Gmail values in Render Environment settings. The service is at `https://student-election-council-vu.onrender.com`.
+The Render Blueprint in `render.yaml` runs the Express service, provides a health check, and generates `OTP_SECRET`. Add the Supabase URL and secret API key, admin password, and Gmail values in Render Environment settings. The service is at `https://student-election-council-vu.onrender.com`.
 
 The Vercel project serves pages from `public/`. Its `/api/*` and `/election` rewrites point to the Render backend. The live app is `https://serverelectioncouncil.vercel.app`. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel.
