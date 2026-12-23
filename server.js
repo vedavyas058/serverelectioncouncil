@@ -13,7 +13,6 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const REQUEST_WINDOW_MS = 10 * 60 * 1000;
 const REQUEST_MAX_PER_IP = 5;
 const CANDIDATES = ['A Vivek', 'B Harshit', 'C Priya', 'D Nithin'];
-const ADMIN_USERNAME = 'admin';
 const OTP_SECRET = process.env.OTP_SECRET || crypto.randomBytes(32).toString('hex');
 const challenges = new Map();
 const requestsByIp = new Map();
@@ -80,9 +79,10 @@ function requireStudent(req, res, next) {
 
 function requireAdmin(req, res, next) {
   const session = readSession(req);
-  if (!session || session.role !== 'admin') {
+  if (!session || session.role !== 'admin' || !session.adminId || !validInstitution(session.institutionType, session.institutionName)) {
     return res.status(401).json({ error: 'Admin sign-in is required.' });
   }
+  req.admin = session;
   next();
 }
 
@@ -166,6 +166,22 @@ function sameInstitutionName(left, right) {
     === String(right || '').trim().normalize('NFKC').toLocaleLowerCase('en');
 }
 
+function getAdminAccounts() {
+  try {
+    const accounts = JSON.parse(process.env.ADMIN_ACCOUNTS || '[]');
+    if (!Array.isArray(accounts)) return [];
+    return accounts.filter((account) => account && typeof account.id === 'string' && account.id.trim()
+      && typeof account.password === 'string' && account.password
+      && validInstitution(account.institutionType, account.institutionName));
+  } catch {
+    return [];
+  }
+}
+
+function institutionFilter(admin) {
+  return `&institution_type=eq.${encodeURIComponent(admin.institutionType)}&institution_name=eq.${encodeURIComponent(admin.institutionName)}`;
+}
+
 app.get('/api/institutions', async (req, res) => databaseRoute(res, async () => {
   const institutions = await supabaseRequest('rpc/get_active_institutions', { method: 'POST', body: '{}' });
   return res.json({ institutions });
@@ -173,10 +189,14 @@ app.get('/api/institutions', async (req, res) => databaseRoute(res, async () => 
 
 app.post('/api/otp/request', async (req, res) => databaseRoute(res, async () => {
   const registrationNumber = normalizeRegistrationNumber(req.body.registrationNumber);
+  const suppliedEmail = String(req.body.email || '').trim().toLowerCase();
   const institutionType = String(req.body.institutionType || '');
   const institutionName = String(req.body.institutionName || '').trim();
   if (!/^[A-Z0-9-]{5,24}$/.test(registrationNumber)) {
     return res.status(400).json({ error: 'Enter a valid registration number.' });
+  }
+  if (suppliedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suppliedEmail)) {
+    return res.status(400).json({ error: 'Enter a valid student email.' });
   }
   if (!validInstitution(institutionType, institutionName)) {
     return res.status(400).json({ error: 'Choose your college or university.' });
@@ -194,7 +214,8 @@ app.post('/api/otp/request', async (req, res) => databaseRoute(res, async () => 
 
   const roster = await supabaseRequest(`election_students?select=email,active,voted_at,institution_type,institution_name&registration_number=eq.${encodeURIComponent(registrationNumber)}&limit=1`);
   const student = roster[0];
-  if (!student || !student.active || student.institution_type !== institutionType || !sameInstitutionName(student.institution_name, institutionName)) {
+  if (!student || !student.active || student.email.toLowerCase() !== suppliedEmail
+    || student.institution_type !== institutionType || !sameInstitutionName(student.institution_name, institutionName)) {
     return res.status(403).json({ error: 'We could not match that registration number to an active student in the selected college or university. Contact your election admin.' });
   }
   if (student.voted_at) return res.status(409).json({ error: 'A ballot has already been recorded for this student.' });
@@ -280,20 +301,34 @@ app.post('/api/ballot/vote', requireStudent, async (req, res) => databaseRoute(r
 }));
 
 app.post('/api/admin/login', (req, res) => {
-  const configuredPassword = process.env.ADMIN_PASSWORD;
   const username = String(req.body.username || '').trim();
+  const institutionType = String(req.body.institutionType || '').trim();
+  const institutionName = String(req.body.institutionName || '').trim();
   const password = String(req.body.password || '');
-  if (!configuredPassword) return res.status(503).json({ error: 'Set ADMIN_PASSWORD in Render before using the admin portal.' });
-  if (!constantTimeEqual(username, ADMIN_USERNAME) || !password || !constantTimeEqual(password, configuredPassword)) {
+  const accounts = getAdminAccounts();
+  if (!accounts.length) return res.status(503).json({ error: 'Set institution-scoped ADMIN_ACCOUNTS in Render before using the admin portal.' });
+  if (!validInstitution(institutionType, institutionName)) {
+    return res.status(400).json({ error: 'Choose your college or university and enter its name.' });
+  }
+  const account = accounts.find((item) => constantTimeEqual(username, item.id.trim())
+    && item.institutionType === institutionType && sameInstitutionName(item.institutionName, institutionName));
+  if (!account || !password || !constantTimeEqual(password, account.password)) {
     return res.status(401).json({ error: 'Admin ID or password is incorrect.' });
   }
-  setSessionCookie(res, createSessionToken({ role: 'admin' }));
-  return res.json({ authenticated: true });
+  const admin = {
+    role: 'admin', adminId: account.id.trim(),
+    institutionType: account.institutionType, institutionName: account.institutionName.trim(),
+  };
+  setSessionCookie(res, createSessionToken(admin));
+  return res.json({ authenticated: true, admin });
 });
 
 app.get('/api/admin/session', (req, res) => {
   const session = readSession(req);
-  return res.json({ authenticated: Boolean(session && session.role === 'admin') });
+  const authenticated = Boolean(session && session.role === 'admin' && session.adminId);
+  return res.json({ authenticated, admin: authenticated ? {
+    adminId: session.adminId, institutionType: session.institutionType, institutionName: session.institutionName,
+  } : null });
 });
 
 app.post('/api/admin/logout', (req, res) => {
@@ -302,7 +337,7 @@ app.post('/api/admin/logout', (req, res) => {
 });
 
 app.get('/api/admin/students', requireAdmin, async (req, res) => databaseRoute(res, async () => {
-  const students = await supabaseRequest('election_students?select=registration_number,full_name,email,institution_type,institution_name,active,voted_at,created_at&order=institution_type,institution_name,full_name');
+  const students = await supabaseRequest(`election_students?select=registration_number,full_name,email,institution_type,institution_name,active,voted_at,created_at&order=full_name${institutionFilter(req.admin)}`);
   return res.json({ students: students.map((student) => ({
     registrationNumber: student.registration_number, fullName: student.full_name, email: student.email,
     institutionType: student.institution_type, institutionName: student.institution_name,
@@ -314,8 +349,8 @@ app.post('/api/admin/students', requireAdmin, async (req, res) => databaseRoute(
   const fullName = String(req.body.fullName || '').trim();
   const registrationNumber = normalizeRegistrationNumber(req.body.registrationNumber);
   const email = String(req.body.email || '').trim().toLowerCase();
-  const institutionType = String(req.body.institutionType || '');
-  const institutionName = String(req.body.institutionName || '').trim();
+  const institutionType = req.admin.institutionType;
+  const institutionName = req.admin.institutionName.trim();
   if (fullName.length < 2 || fullName.length > 120) return res.status(400).json({ error: 'Enter the student’s name from the official roster.' });
   if (!/^[A-Z0-9-]{5,24}$/.test(registrationNumber)) return res.status(400).json({ error: 'Enter a valid registration number.' });
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid student email.' });
@@ -340,7 +375,7 @@ app.patch('/api/admin/students/:registrationNumber', requireAdmin, async (req, r
   const registrationNumber = normalizeRegistrationNumber(req.params.registrationNumber);
   const active = req.body.active;
   if (typeof active !== 'boolean') return res.status(400).json({ error: 'Choose whether to enable or disable the roster entry.' });
-  const result = await supabaseRequest(`election_students?registration_number=eq.${encodeURIComponent(registrationNumber)}`, {
+  const result = await supabaseRequest(`election_students?registration_number=eq.${encodeURIComponent(registrationNumber)}${institutionFilter(req.admin)}`, {
     method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ active }),
   });
   if (!result.length) return res.status(404).json({ error: 'Roster entry not found.' });
@@ -349,7 +384,8 @@ app.patch('/api/admin/students/:registrationNumber', requireAdmin, async (req, r
 
 app.get('/api/admin/results', requireAdmin, async (req, res) => databaseRoute(res, async () => {
   const results = await supabaseRequest('rpc/get_election_results', { method: 'POST', body: '{}' });
-  return res.json({ results });
+  return res.json({ results: results.filter((item) => item.institutionType === req.admin.institutionType
+    && sameInstitutionName(item.institutionName, req.admin.institutionName)) });
 }));
 
 app.get('/healthz', async (req, res) => {

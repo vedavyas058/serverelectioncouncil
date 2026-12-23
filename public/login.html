@@ -8,7 +8,8 @@
     :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #17243a; background: #eaf1f8; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #dfeefa, #f5f8fc 55%, #dce8f2); }
-    main { width: min(100%, 480px); padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
+    main { width: min(100%, 480px); margin-top: 34px; padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
+    .admin-link { position: fixed; top: 18px; right: 22px; padding: 10px 14px; border-radius: 8px; background: #123a62; color: #fff; font-weight: 650; text-decoration: none; }
     h1 { margin: 0 0 8px; color: #123a62; font-size: 1.75rem; }
     .intro { margin: 0 0 24px; color: #536579; line-height: 1.5; }
     label { display: block; margin: 16px 0 6px; font-weight: 650; }
@@ -27,6 +28,7 @@
   <script src="/site.js" defer></script>
 </head>
 <body>
+  <a class="admin-link" href="/admin.html">Admin login</a>
   <main>
     <h1>Student sign in</h1>
     <p class="intro">Choose your college or university category, type your institution name, and enter your registration number. We’ll send one sign-in code to the email on the official student roster.</p>
@@ -42,6 +44,8 @@
       <datalist id="institutionSuggestions"></datalist>
       <label for="registrationNumber">Student registration number</label>
       <input id="registrationNumber" name="registrationNumber" autocomplete="username" maxlength="24" required />
+      <label for="studentEmail">Student email</label>
+      <input id="studentEmail" name="studentEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your roster email" required />
       <p class="hint">The roster name, registration number, institution and email are managed by the election admin. Email verification alone does not add someone to the voter roster.</p>
       <button id="sendButton" type="submit">Send email code</button>
     </form>
@@ -115,6 +119,7 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             registrationNumber: document.getElementById('registrationNumber').value.trim(),
+            email: document.getElementById('studentEmail').value.trim(),
             institutionType: institutionType.value,
             institutionName: institutionName.value.trim(),
           }),

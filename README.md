@@ -7,11 +7,11 @@ Render backend: [student-election-council-vu.onrender.com](https://student-elect
 
 ## Features
 
-- Student sign-in uses one email OTP sent only to the address on the admin-maintained roster. No SMS provider or phone OTP is used because the project has no budget for paid SMS delivery.
+- Student sign-in asks for the student’s roster email and sends one OTP only after the registration number, institution, and email all match the admin-maintained roster. No SMS provider or phone OTP is used because the project has no budget for paid SMS delivery.
 - Students choose a college/university category and type the institution name in the sign-in field. Roster institution names appear as suggestions, and the typed name is checked against the official record without case sensitivity.
 - Registration numbers and student emails are unique in the server database. OTP requests must match the official roster’s registration number and institution; students cannot choose a replacement email at sign-in.
 - The server records ballots and allows one ballot per active registration number across browsers and devices. Candidate choices are stored separately from student records, while admins can see participation status.
-- A password-protected admin portal can add roster entries, review names/emails/institutions and voting status, disable invalid entries, and see totals by institution.
+- Institution-scoped admin accounts can add and disable roster entries and review participation and results for only their assigned college or university.
 - Responsive navy, teal, and mint styling, candidate search, ballot confirmation, and a resend countdown.
 
 ## Free services and limitations
@@ -46,13 +46,28 @@ Set these Render environment variables:
 | --- | --- |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase secret API key |
-| `ADMIN_PASSWORD` | A long, unique password for the election admin portal |
+| `ADMIN_ACCOUNTS` | Private JSON list of admin IDs, passwords, and their assigned institution |
 | `EMAIL` | Full Gmail sender address |
 | `EMAIL_PASSWORD` | Google App Password |
 | `OTP_SECRET` | Render-generated long random secret |
 | `NODE_ENV` | `production` |
 
-The admin opens `/admin.html` and signs in with ID `admin` and the password stored in Render's `ADMIN_PASSWORD` environment variable. Set that password privately in Render before using the portal. The public GitHub repository does not contain the admin password; publishing a working credential there would let anyone access the admin portal. Do not share the password with students. The portal shows roster identity and whether each student voted, but it does not show who they voted for.
+The admin opens `/admin.html` and signs in with the admin ID, institution category, college/university name, and password configured in Render. Each account is restricted to its assigned institution for roster changes and results. You can choose any admin ID, such as `anyname`. Store the real password only in Render; the public GitHub repository must not contain a working admin password because anyone could access student records and election controls.
+
+Set `ADMIN_ACCOUNTS` in Render as a JSON array. Add one object per institution administrator:
+
+```json
+[
+  {
+    "id": "anyname",
+    "password": "choose-a-long-private-password",
+    "institutionType": "College",
+    "institutionName": "Example College"
+  }
+]
+```
+
+The ID can be any name, but the admin must enter the institution category and name exactly as configured (capitalization is ignored). Keep each password private. The portal shows roster identity and whether each student voted, but it does not show who they voted for.
 
 ## Run locally
 

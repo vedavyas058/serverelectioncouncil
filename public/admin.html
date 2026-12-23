@@ -30,26 +30,29 @@
   <main class="admin-shell">
     <section class="admin-card">
       <h1>Election admin</h1>
-      <p class="subtle">Manage the official voter roster, disable invalid entries, and review totals by institution. Ballot choices are not linked to student records.</p>
+      <p class="subtle">Each admin account is limited to its assigned college or university. Ballot choices are not linked to student records.</p>
       <form id="loginForm">
         <label for="adminUsername">Admin ID</label>
-        <input id="adminUsername" type="text" autocomplete="username" value="admin" required />
+        <input id="adminUsername" type="text" autocomplete="username" required />
+        <label for="adminInstitutionType">Institution category</label>
+        <select id="adminInstitutionType" required><option value="">Choose college or university</option><option>College</option><option>University</option></select>
+        <label for="adminInstitutionName">College or university name</label>
+        <input id="adminInstitutionName" type="text" autocomplete="organization" maxlength="120" required />
         <label for="adminPassword">Admin password</label>
         <input id="adminPassword" type="password" autocomplete="current-password" required />
         <button type="submit">Sign in as admin</button>
       </form>
       <div id="adminTools" class="hidden">
+        <p id="adminScope" class="subtle"></p>
         <div class="admin-actions"><button class="secondary" id="refreshButton" type="button">Refresh roster and results</button><button class="secondary" id="logoutButton" type="button">Sign out</button></div>
         <section aria-labelledby="addStudentHeading">
           <h2 id="addStudentHeading">Add official roster entry</h2>
-          <p class="subtle">Use the student’s name, registration number, institution, and verified institutional email from your official roster. Duplicate registration numbers and emails are rejected.</p>
+          <p class="subtle">Add students from your college or university’s official roster. Duplicate registration numbers and emails are rejected.</p>
           <form id="studentForm">
             <div class="admin-grid">
               <label>Student full name<input name="fullName" autocomplete="name" maxlength="120" required /></label>
               <label>Registration number<input name="registrationNumber" maxlength="24" required /></label>
               <label>Student email<input name="email" type="email" maxlength="254" required /></label>
-              <label>Institution category<select name="institutionType" required><option value="">Choose one</option><option>College</option><option>University</option></select></label>
-              <label>College or university name<input name="institutionName" maxlength="120" required /></label>
             </div>
             <button type="submit">Add student to roster</button>
           </form>
@@ -88,11 +91,12 @@
       return result;
     }
 
-    function showAdmin() {
+    function showAdmin(admin) {
       loginForm.classList.add('hidden');
       adminTools.classList.remove('hidden');
       rosterSection.classList.remove('hidden');
       resultsSection.classList.remove('hidden');
+      document.getElementById('adminScope').textContent = `Signed in as ${admin.adminId} · ${admin.institutionType}: ${admin.institutionName}`;
       refreshData();
     }
 
@@ -145,15 +149,17 @@
     loginForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       try {
-        await api('/api/admin/login', {
+        const result = await api('/api/admin/login', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             username: document.getElementById('adminUsername').value.trim(),
+            institutionType: document.getElementById('adminInstitutionType').value,
+            institutionName: document.getElementById('adminInstitutionName').value.trim(),
             password: document.getElementById('adminPassword').value,
           }),
         });
         document.getElementById('adminPassword').value = '';
-        showAdmin();
+        showAdmin(result.admin);
       } catch (error) { status(error.message, true); }
     });
 
@@ -190,7 +196,7 @@
       window.location.reload();
     });
 
-    api('/api/admin/session').then((session) => { if (session.authenticated) showAdmin(); }).catch(() => {});
+    api('/api/admin/session').then((session) => { if (session.authenticated) showAdmin(session.admin); }).catch(() => {});
   </script>
 </body>
 </html>
