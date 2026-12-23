@@ -91,14 +91,18 @@ async function ensureDatabase() {
 
 async function supabaseRequest(resource, options = {}) {
   await ensureDatabase();
+  const headers = {
+    apikey: supabaseKey,
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  };
+  // New Supabase secret API keys are opaque API keys, not JWT bearer tokens.
+  if (!supabaseKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${supabaseKey}`;
+  }
   const response = await fetch(`${supabaseUrl}/rest/v1/${resource}`, {
     ...options,
-    headers: {
-      apikey: supabaseKey,
-      Authorization: `Bearer ${supabaseKey}`,
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
+    headers,
   });
   const bodyText = await response.text();
   let body;
