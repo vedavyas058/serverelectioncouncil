@@ -8,7 +8,7 @@ Render backend: [student-election-council-vu.onrender.com](https://student-elect
 ## Features
 
 - Student sign-in uses one email OTP sent only to the address on the admin-maintained roster. No SMS provider or phone OTP is used because the project has no budget for paid SMS delivery.
-- Students choose a college/university category and institution before sign-in. The available institutions come from active roster records.
+- Students choose a college/university category and type the institution name in the sign-in field. Roster institution names appear as suggestions, and the typed name is checked against the official record without case sensitivity.
 - Registration numbers and student emails are unique in the server database. OTP requests must match the official roster’s registration number and institution; students cannot choose a replacement email at sign-in.
 - The server records ballots and allows one ballot per active registration number across browsers and devices. Candidate choices are stored separately from student records, while admins can see participation status.
 - A password-protected admin portal can add roster entries, review names/emails/institutions and voting status, disable invalid entries, and see totals by institution.
@@ -45,14 +45,14 @@ Set these Render environment variables:
 | Variable | Value |
 | --- | --- |
 | `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase `service_role` key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase secret API key |
 | `ADMIN_PASSWORD` | A long, unique password for the election admin portal |
 | `EMAIL` | Full Gmail sender address |
 | `EMAIL_PASSWORD` | Google App Password |
 | `OTP_SECRET` | Render-generated long random secret |
 | `NODE_ENV` | `production` |
 
-The admin opens `/admin.html` and signs in with `ADMIN_PASSWORD`. Do not share it with students. The admin portal shows roster identity and whether each student voted, but it does not show who they voted for.
+The admin opens `/admin.html` and signs in with ID `admin` and the password stored in Render's `ADMIN_PASSWORD` environment variable. Set that password privately in Render before using the portal. The public GitHub repository does not contain the admin password; publishing a working credential there would let anyone access the admin portal. Do not share the password with students. The portal shows roster identity and whether each student voted, but it does not show who they voted for.
 
 ## Run locally
 

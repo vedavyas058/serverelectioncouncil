@@ -29,7 +29,7 @@
 <body>
   <main>
     <h1>Student sign in</h1>
-    <p class="intro">Choose your college or university and enter your registration number. We’ll send one sign-in code to the email on the official student roster.</p>
+    <p class="intro">Choose your college or university category, type your institution name, and enter your registration number. We’ll send one sign-in code to the email on the official student roster.</p>
     <form id="requestForm">
       <label for="institutionType">Institution category</label>
       <select id="institutionType" required>
@@ -38,9 +38,8 @@
         <option value="University">University</option>
       </select>
       <label for="institutionName">College or university name</label>
-      <select id="institutionName" required disabled>
-        <option value="">Choose institution category first</option>
-      </select>
+      <input id="institutionName" name="institutionName" type="text" list="institutionSuggestions" autocomplete="organization" maxlength="120" placeholder="Type your college or university name" required />
+      <datalist id="institutionSuggestions"></datalist>
       <label for="registrationNumber">Student registration number</label>
       <input id="registrationNumber" name="registrationNumber" autocomplete="username" maxlength="24" required />
       <p class="hint">The roster name, registration number, institution and email are managed by the election admin. Email verification alone does not add someone to the voter roster.</p>
@@ -61,6 +60,7 @@
     const verifyButton = document.getElementById('verifyButton');
     const institutionType = document.getElementById('institutionType');
     const institutionName = document.getElementById('institutionName');
+    const institutionSuggestions = document.getElementById('institutionSuggestions');
     let resendTimer;
 
     function showStatus(message, isError = false) {
@@ -74,11 +74,12 @@
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Roster is not configured yet.');
         institutionType.addEventListener('change', () => {
-          institutionName.replaceChildren(new Option('Choose your institution', ''));
+          institutionSuggestions.replaceChildren();
           result.institutions.filter((item) => item.institutionType === institutionType.value)
-            .forEach((item) => institutionName.add(new Option(item.institutionName, item.institutionName)));
-          institutionName.disabled = !institutionType.value || institutionName.options.length === 1;
-          if (institutionName.disabled) showStatus('No active roster is available for that category yet.', true);
+            .forEach((item) => institutionSuggestions.append(new Option(item.institutionName, item.institutionName)));
+          institutionName.value = '';
+          if (!institutionType.value) showStatus('');
+          else if (institutionSuggestions.options.length === 0) showStatus('No active roster is available for that category yet.', true);
           else showStatus('');
         });
         if (result.institutions.length === 0) showStatus('The election admin needs to add the official student roster first.', true);
@@ -115,7 +116,7 @@
           body: JSON.stringify({
             registrationNumber: document.getElementById('registrationNumber').value.trim(),
             institutionType: institutionType.value,
-            institutionName: institutionName.value,
+            institutionName: institutionName.value.trim(),
           }),
         });
         const result = await response.json();

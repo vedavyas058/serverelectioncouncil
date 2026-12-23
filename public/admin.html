@@ -32,6 +32,8 @@
       <h1>Election admin</h1>
       <p class="subtle">Manage the official voter roster, disable invalid entries, and review totals by institution. Ballot choices are not linked to student records.</p>
       <form id="loginForm">
+        <label for="adminUsername">Admin ID</label>
+        <input id="adminUsername" type="text" autocomplete="username" value="admin" required />
         <label for="adminPassword">Admin password</label>
         <input id="adminPassword" type="password" autocomplete="current-password" required />
         <button type="submit">Sign in as admin</button>
@@ -145,7 +147,10 @@
       try {
         await api('/api/admin/login', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: document.getElementById('adminPassword').value }),
+          body: JSON.stringify({
+            username: document.getElementById('adminUsername').value.trim(),
+            password: document.getElementById('adminPassword').value,
+          }),
         });
         document.getElementById('adminPassword').value = '';
         showAdmin();

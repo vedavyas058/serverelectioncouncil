@@ -13,6 +13,7 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const REQUEST_WINDOW_MS = 10 * 60 * 1000;
 const REQUEST_MAX_PER_IP = 5;
 const CANDIDATES = ['A Vivek', 'B Harshit', 'C Priya', 'D Nithin'];
+const ADMIN_USERNAME = 'admin';
 const OTP_SECRET = process.env.OTP_SECRET || crypto.randomBytes(32).toString('hex');
 const challenges = new Map();
 const requestsByIp = new Map();
@@ -160,6 +161,11 @@ function validInstitution(type, name) {
   return ['College', 'University'].includes(type) && typeof name === 'string' && name.trim().length >= 2 && name.trim().length <= 120;
 }
 
+function sameInstitutionName(left, right) {
+  return String(left || '').trim().normalize('NFKC').toLocaleLowerCase('en')
+    === String(right || '').trim().normalize('NFKC').toLocaleLowerCase('en');
+}
+
 app.get('/api/institutions', async (req, res) => databaseRoute(res, async () => {
   const institutions = await supabaseRequest('rpc/get_active_institutions', { method: 'POST', body: '{}' });
   return res.json({ institutions });
@@ -188,7 +194,7 @@ app.post('/api/otp/request', async (req, res) => databaseRoute(res, async () => 
 
   const roster = await supabaseRequest(`election_students?select=email,active,voted_at,institution_type,institution_name&registration_number=eq.${encodeURIComponent(registrationNumber)}&limit=1`);
   const student = roster[0];
-  if (!student || !student.active || student.institution_type !== institutionType || student.institution_name !== institutionName) {
+  if (!student || !student.active || student.institution_type !== institutionType || !sameInstitutionName(student.institution_name, institutionName)) {
     return res.status(403).json({ error: 'We could not match that registration number to an active student in the selected college or university. Contact your election admin.' });
   }
   if (student.voted_at) return res.status(409).json({ error: 'A ballot has already been recorded for this student.' });
@@ -275,10 +281,11 @@ app.post('/api/ballot/vote', requireStudent, async (req, res) => databaseRoute(r
 
 app.post('/api/admin/login', (req, res) => {
   const configuredPassword = process.env.ADMIN_PASSWORD;
+  const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
   if (!configuredPassword) return res.status(503).json({ error: 'Set ADMIN_PASSWORD in Render before using the admin portal.' });
-  if (!password || !constantTimeEqual(password, configuredPassword)) {
-    return res.status(401).json({ error: 'Admin password is incorrect.' });
+  if (!constantTimeEqual(username, ADMIN_USERNAME) || !password || !constantTimeEqual(password, configuredPassword)) {
+    return res.status(401).json({ error: 'Admin ID or password is incorrect.' });
   }
   setSessionCookie(res, createSessionToken({ role: 'admin' }));
   return res.json({ authenticated: true });
