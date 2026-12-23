@@ -101,6 +101,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/site.css" />
+  <script src="/site.js" defer></script>
 </head>
 <body>
 
@@ -116,6 +118,17 @@
     </ul>
   </div>
   <div class="container">
+    <section class="candidate-card" aria-labelledby="candidateHeading">
+      <h1 id="candidateHeading">Meet the candidates</h1>
+      <p>Compare the student profiles and search by name, registration number, or department.</p>
+      <div class="search-row">
+        <label for="candidateSearch">Search candidate profiles</label>
+        <input id="candidateSearch" type="search" placeholder="Try Computer Science or Priya" autocomplete="off" />
+        <p id="candidateCount" aria-live="polite">Showing 4 candidates</p>
+      </div>
+      <p id="noCandidates" class="candidate-empty hidden">No candidates match that search. Try a name or department.</p>
+    </section>
+
     <div class="candidate-card">
       <h2>Vivek</h2>
       <p><strong>Department:</strong> Computer Science and Engineering</p>
@@ -166,6 +179,23 @@
   </div>
 
   <script>
+    const candidateSearch = document.getElementById('candidateSearch');
+    const candidateCards = [...document.querySelectorAll('.container > .candidate-card')].slice(1);
+    const candidateCount = document.getElementById('candidateCount');
+    const noCandidates = document.getElementById('noCandidates');
+
+    candidateSearch.addEventListener('input', () => {
+      const query = candidateSearch.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      candidateCards.forEach((card) => {
+        const matches = card.textContent.toLocaleLowerCase().includes(query);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visible += 1;
+      });
+      candidateCount.textContent = `Showing ${visible} of ${candidateCards.length} candidates`;
+      noCandidates.classList.toggle('hidden', visible !== 0);
+    });
+
     const loggedInUser = localStorage.getItem("loggedInUser");
 
     // Updated login/logout button logic

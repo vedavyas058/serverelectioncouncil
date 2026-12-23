@@ -1,5 +1,15 @@
 # Student Election Council
 
+GitHub project: [vedavyas058/serverelectioncouncil](https://github.com/vedavyas058/serverelectioncouncil)
+
+## Student app features
+
+- Email and SMS OTP sign-in with a resend countdown and clear delivery errors.
+- Searchable candidate profiles and a searchable ballot with a choice confirmation step.
+- Responsive navy, teal, and mint styling, keyboard focus states, and reduced-motion support.
+- Candidate tally chart and CSV export for the existing browser-based demo results.
+- Server-checked sign-in cookie for the election page and a working logout that clears it.
+
 ## Run locally
 
 Requires Node.js 20 or newer. Install dependencies and copy `.env.example` to `.env`:

@@ -23,6 +23,8 @@
     .hint { margin: 8px 0 0; color: #657589; font-size: .9rem; line-height: 1.4; }
     @media (max-width: 520px) { main { padding: 24px; } }
   </style>
+  <link rel="stylesheet" href="/site.css" />
+  <script src="/site.js" defer></script>
 </head>
 <body>
   <main>
@@ -67,6 +69,22 @@
       statusText.classList.toggle('error', isError);
     }
 
+    function startResendTimer() {
+      let seconds = 60;
+      sendButton.disabled = true;
+      sendButton.textContent = `Resend codes in ${seconds}s`;
+      const timer = window.setInterval(() => {
+        seconds -= 1;
+        if (seconds <= 0) {
+          window.clearInterval(timer);
+          sendButton.disabled = false;
+          sendButton.textContent = 'Resend email and SMS codes';
+          return;
+        }
+        sendButton.textContent = `Resend codes in ${seconds}s`;
+      }, 1000);
+    }
+
     requestForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       sendButton.disabled = true;
@@ -86,10 +104,11 @@
         verifyForm.classList.remove('hidden');
         document.getElementById('emailCode').focus();
         showStatus(result.message);
+        startResendTimer();
       } catch (error) {
-        showStatus(error.message, true);
-      } finally {
         sendButton.disabled = false;
+        sendButton.textContent = 'Send email and SMS codes';
+        showStatus(error.message, true);
       }
     });
 

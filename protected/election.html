@@ -135,6 +135,8 @@
       margin: 10px 0; /* Add spacing between paragraphs */
     }
   </style>
+  <link rel="stylesheet" href="/site.css" />
+  <script src="/site.js" defer></script>
 </head>
 
 <body>
@@ -154,28 +156,37 @@
     <div class="section" id="instructions">
       <h1>Online Student Council Election</h1>
       <p>
-        Welcome to the Online Student Council Election platform. Follow the instructions below to cast your vote:
+        Welcome to the Student Council Election. Review the steps below, then choose and confirm one candidate:
       </p>
       <ol>
-        <li>Log in using your registration number and password.</li>
-        <li>Review the list of candidates running for the election.</li>
-        <li>Select the candidate you wish to vote for.</li>
-        <li>Confirm your vote on the confirmation page.</li>
-        <li>Once your vote is recorded, you cannot change it.</li>
+        <li>Sign in with the codes sent to your student email and phone.</li>
+        <li>Review the candidates and select your preferred candidate.</li>
+        <li>Check your choice before confirming.</li>
+        <li>Once confirmed, you cannot change your selection in this browser.</li>
       </ol>
       <p>
         Please ensure you have read the candidate profiles before proceeding to vote. Your vote is confidential and will contribute to the democratic process of electing the student council.
       </p>
-      <button onclick="showCandidates()">Proceed to Vote</button>
+      <div class="action-row">
+        <button onclick="showCandidates()">Start ballot</button>
+        <a href="/candidates.html">Review candidate profiles</a>
+      </div>
     </div>
 
     <div class="section hidden" id="candidateSelection">
       <h2>Select a Candidate</h2>
+      <p>Search the list, then select a candidate to preview your choice.</p>
+      <div class="search-row">
+        <label for="ballotSearch">Search candidates</label>
+        <input id="ballotSearch" type="search" placeholder="Search by candidate name" autocomplete="off" />
+        <p id="ballotCount" aria-live="polite">Showing 4 candidates</p>
+      </div>
+      <p id="noBallotMatches" class="candidate-empty hidden">No candidate matches. Try a different search.</p>
       <ul class="candidate-list">
-        <li class="candidate-item" onclick="selectCandidate('A Vivek')">A Vivek</li>
-        <li class="candidate-item" onclick="selectCandidate('B Harshit')">B Harshit</li>
-        <li class="candidate-item" onclick="selectCandidate('C Priya')">C Priya</li>
-        <li class="candidate-item" onclick="selectCandidate('D Nithin')">D Nithin</li>
+        <li><button type="button" class="candidate-item" onclick="selectCandidate('A Vivek')">A Vivek</button></li>
+        <li><button type="button" class="candidate-item" onclick="selectCandidate('B Harshit')">B Harshit</button></li>
+        <li><button type="button" class="candidate-item" onclick="selectCandidate('C Priya')">C Priya</button></li>
+        <li><button type="button" class="candidate-item" onclick="selectCandidate('D Nithin')">D Nithin</button></li>
       </ul>
     </div>
 
@@ -189,39 +200,40 @@
 
     <div class="section hidden" id="voteSuccess">
       <h2>Vote Recorded</h2>
-      <p id="message"></p>
+      <p id="message" aria-live="polite"></p>
     </div>
   </div>
 
   <script>
-    // Check if the user is logged in
-    if (!localStorage.getItem("loggedInUser")) {
-      alert("You must log in first!");
-      window.location.href = "login.html"; // Redirect to login page
-    }
-  </script>
-
-  <script>
-    window.onload = function () {
-      const loggedInUser = localStorage.getItem("loggedInUser");
-      const btn = document.getElementById("loginLogoutBtn");
-
-      if (!loggedInUser) {
-        alert("Please log in first.");
-        window.location.href = "login.html";
+    (async function verifyElectionSession() {
+      try {
+        const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('not signed in');
+        const session = await response.json();
+        localStorage.setItem('loggedInUser', session.registrationNumber);
+        localStorage.setItem('loggedIn', 'true');
+      } catch {
+        localStorage.removeItem('loggedInUser');
+        localStorage.removeItem('loggedIn');
+        window.location.replace('/login.html');
       }
-    };
+    })();
 
-    function handleLoginLogout() {
-      const user = localStorage.getItem("loggedInUser");
-      if (user) {
-        localStorage.removeItem("loggedInUser");
-        alert("You have been logged out.");
-        window.location.href = "login.html";
-      } else {
-        window.location.href = "login.html";
-      }
-    }
+    const ballotSearch = document.getElementById('ballotSearch');
+    const ballotChoices = [...document.querySelectorAll('.candidate-item')];
+    const ballotCount = document.getElementById('ballotCount');
+    const noBallotMatches = document.getElementById('noBallotMatches');
+    ballotSearch.addEventListener('input', () => {
+      const query = ballotSearch.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      ballotChoices.forEach((choice) => {
+        const matches = choice.textContent.toLocaleLowerCase().includes(query);
+        choice.closest('li').classList.toggle('hidden', !matches);
+        if (matches) visible += 1;
+      });
+      ballotCount.textContent = `Showing ${visible} of ${ballotChoices.length} candidates`;
+      noBallotMatches.classList.toggle('hidden', visible !== 0);
+    });
 
     let votes = JSON.parse(localStorage.getItem('votes')) || {
       "A Vivek": 0,
