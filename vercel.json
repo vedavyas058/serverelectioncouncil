@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://student-election-council-vu.onrender.com/api/:path*"
+    },
+    {
+      "source": "/election",
+      "destination": "https://student-election-council-vu.onrender.com/election"
+    }
+  ]
+}

@@ -2,260 +2,122 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Student Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student sign in | Election Council</title>
   <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: url('images/voting-bg.jpg') no-repeat center center fixed;
-      background-size: cover;
-      display: flex;
-      margin: 0;
-      color: black;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      position: fixed;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 200px;
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(8px);
-      padding: 20px;
-      color: black;
-    }
-
-    .sidebar h2 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .sidebar ul {
-      list-style: none;
-      padding: 0;
-    }
-
-    .sidebar ul li {
-      padding: 10px;
-      margin: 10px 0;
-      cursor: pointer;
-      transition: background 0.3s, transform 0.2s;
-      border: 2px solid black;
-      border-radius: 8px;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    .sidebar ul li:hover {
-      background: rgba(0, 0, 0, 0.1);
-      transform: scale(1.05);
-    }
-
-    .login-container {
-      margin-left: 220px;
-      flex-grow: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 40px;
-    }
-
-    .login-box {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-      color: black;
-      width: 320px;
-      transition: transform 0.2s;
-    }
-
-    .login-box:hover {
-      transform: scale(1.01);
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-size: 15px;
-    }
-
-    button {
-      margin-top: 10px;
-      background: transparent;
-      border: 2px solid #0077cc;
-      color: #0077cc;
-      padding: 10px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.3s, color 0.3s;
-      width: 100%;
-    }
-
-    button:hover {
-      background: #0077cc;
-      color: white;
-    }
-
-    .hidden {
-      display: none;
-    }
+    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #17243a; background: #eaf1f8; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #dfeefa, #f5f8fc 55%, #dce8f2); }
+    main { width: min(100%, 460px); padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
+    h1 { margin: 0 0 8px; color: #123a62; font-size: 1.75rem; }
+    .intro { margin: 0 0 24px; color: #536579; line-height: 1.5; }
+    label { display: block; margin: 16px 0 6px; font-weight: 650; }
+    input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9c8d8; border-radius: 8px; font: inherit; }
+    input:focus { outline: 3px solid #2d83ca33; border-color: #2877b8; }
+    button { width: 100%; min-height: 46px; margin-top: 18px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1767a5; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #0e548c; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .hidden { display: none; }
+    #status { min-height: 24px; margin: 16px 0 0; color: #245a33; line-height: 1.45; }
+    #status.error { color: #a12622; }
+    .hint { margin: 8px 0 0; color: #657589; font-size: .9rem; line-height: 1.4; }
+    @media (max-width: 520px) { main { padding: 24px; } }
   </style>
 </head>
 <body>
-  <div class="sidebar">
-    <h2>Menu</h2>
-    <ul>
-      <li onclick="location.href='index.html'">HOME</li>
-      <li id="loginLogoutBtn" onclick="handleLoginLogout()">LOGIN</li>
-      <li onclick="location.href='election.html'">ELECTION</li>
-      <li onclick="location.href='candidates.html'">CANDIDATES</li>
-      <li onclick="location.href='admin.html'">RESULTS</li>
-      <li onclick="location.href='about.html'">ABOUT US</li>
-    </ul>
-  </div>
+  <main>
+    <h1>Student sign in</h1>
+    <p class="intro">Verify the email address and phone number connected to your student registration to enter the election.</p>
 
-  <div class="login-container">
-    <div class="login-box" id="loginBox">
-      <h2 style="text-align:center;">Student Login</h2>
-      <input type="text" id="username" placeholder="Registration Number (e.g. 231FA04A01)">
-      <input type="password" id="password" placeholder="Password">
-      <button onclick="login()">Login</button>
-      <button onclick="showCreateAccount()">Create Account</button>
-      <button onclick="showOtpSection()">Forgot Password?</button>
+    <form id="requestForm">
+      <label for="registrationNumber">Student registration number</label>
+      <input id="registrationNumber" name="registrationNumber" autocomplete="username" maxlength="24" required />
 
-      <div id="otpSection" class="hidden">
-        <input type="email" id="forgotEmail" placeholder="Enter your registered email">
-        <button onclick="sendOtp()">Send OTP</button>
-        <input type="text" id="enteredOtp" placeholder="Enter OTP" class="hidden">
-        <button onclick="verifyOtp()" class="hidden" id="verifyBtn">Verify OTP</button>
-      </div>
-    </div>
+      <label for="email">Student email</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
 
-    <div class="login-box hidden" id="createAccountBox">
-      <h2 style="text-align:center;">Create Account</h2>
-      <input type="text" id="name" placeholder="Full Name">
-      <input type="text" id="regNumber" placeholder="Registration Number">
-      <label for="branch" style="font-weight:bold;">Branch:</label>
-      <select id="branch">
-        <option value="" disabled selected>Select Branch</option>
-        <option value="Computer Science">Computer Science</option>
-        <option value="Mechanical Engineering">Mechanical Engineering</option>
-        <option value="Electrical Engineering">Electrical Engineering</option>
-        <option value="Civil Engineering">Civil Engineering</option>
-        <option value="Electronics and Communication">Electronics and Communication</option>
-      </select>
-      <input type="email" id="email" placeholder="Email">
-      <input type="password" id="createPassword" placeholder="Create Password">
-      <button onclick="createAccount()">Create Account</button>
-      <button onclick="showLogin()">Back to Login</button>
-    </div>
-  </div>
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+15551234567" pattern="\+[1-9][0-9]{7,14}" required />
+      <p class="hint">Include the country code. You will receive a separate code by email and SMS.</p>
+
+      <button id="sendButton" type="submit">Send email and SMS codes</button>
+    </form>
+
+    <form id="verifyForm" class="hidden">
+      <label for="emailCode">Code sent by email</label>
+      <input id="emailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+
+      <label for="phoneCode">Code sent by SMS</label>
+      <input id="phoneCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required />
+
+      <button id="verifyButton" type="submit">Verify and enter election</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
 
   <script>
-    let generatedOtp = "";
+    const requestForm = document.getElementById('requestForm');
+    const verifyForm = document.getElementById('verifyForm');
+    const statusText = document.getElementById('status');
+    const sendButton = document.getElementById('sendButton');
+    const verifyButton = document.getElementById('verifyButton');
 
-    function login() {
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value.trim();
-
-      const account = JSON.parse(localStorage.getItem("account_" + username));
-      if (account && account.password === password) {
-        localStorage.setItem("loggedInUser", username); // Store the logged-in user
-        alert("Login successful!");
-        window.location.href = "index.html";
-      } else {
-        alert("Invalid credentials. Please try again.");
-      }
+    function showStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusText.classList.toggle('error', isError);
     }
 
-    function createAccount() {
-      const name = document.getElementById("name").value.trim();
-      const regNumber = document.getElementById("regNumber").value.trim();
-      const branch = document.getElementById("branch").value;
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("createPassword").value.trim();
-
-      if (!name || !regNumber || !branch || !email || !password) {
-        alert("Please fill all fields.");
-        return;
-      }
-
-      const account = { name, regNumber, branch, email, password };
-      localStorage.setItem("account_" + regNumber, JSON.stringify(account));
-      alert("Account created successfully! You can now log in.");
-      showLogin();
-    }
-
-    function showCreateAccount() {
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("createAccountBox").classList.remove("hidden");
-    }
-
-    function showLogin() {
-      document.getElementById("createAccountBox").classList.add("hidden");
-      document.getElementById("loginBox").classList.remove("hidden");
-    }
-
-    function showOtpSection() {
-      document.getElementById("otpSection").classList.remove("hidden");
-    }
-
-    function sendOtp() {
-      const email = document.getElementById("forgotEmail").value.trim();
-      if (!email) return alert("Enter your registered email.");
-
-      // Generate a 6-digit OTP
-      generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-
-      // Send OTP to the backend
-      fetch("http://localhost:5000/send-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, otp: generatedOtp }),
-      })
-        .then((response) => {
-          if (response.ok) {
-            alert("OTP sent to your email.");
-            document.getElementById("enteredOtp").classList.remove("hidden");
-            document.getElementById("verifyBtn").classList.remove("hidden");
-          } else {
-            alert("Failed to send OTP. Try again.");
-          }
-        })
-        .catch((error) => {
-          console.error("Error sending OTP:", error);
-          alert("Failed to send OTP. Try again.");
+    requestForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      sendButton.disabled = true;
+      showStatus('Sending codes…');
+      try {
+        const response = await fetch('/api/otp/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            registrationNumber: document.getElementById('registrationNumber').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+          }),
         });
-    }
-
-    function verifyOtp() {
-      const entered = document.getElementById("enteredOtp").value.trim();
-      if (entered === generatedOtp) {
-        alert("OTP verified! Redirecting to the election page.");
-        
-        // Store login state in localStorage
-        localStorage.setItem("loggedInUser", "true");
-
-        // Redirect to election.html
-        window.location.href = "election.html";
-      } else {
-        alert("Incorrect OTP. Please try again.");
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not send codes.');
+        verifyForm.classList.remove('hidden');
+        document.getElementById('emailCode').focus();
+        showStatus(result.message);
+      } catch (error) {
+        showStatus(error.message, true);
+      } finally {
+        sendButton.disabled = false;
       }
-    }
+    });
 
-    function handleLoginLogout() {
-      window.location.href = "login.html";
-    }
+    verifyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      verifyButton.disabled = true;
+      showStatus('Checking both codes…');
+      try {
+        const response = await fetch('/api/otp/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            registrationNumber: document.getElementById('registrationNumber').value.trim(),
+            emailCode: document.getElementById('emailCode').value.trim(),
+            phoneCode: document.getElementById('phoneCode').value.trim(),
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not verify codes.');
+        localStorage.setItem('loggedInUser', result.registrationNumber);
+        localStorage.setItem('loggedIn', 'true');
+        window.location.assign('/election');
+      } catch (error) {
+        showStatus(error.message, true);
+      } finally {
+        verifyButton.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
