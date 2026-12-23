@@ -11,7 +11,7 @@ Render backend: [student-election-council-vu.onrender.com](https://student-elect
 - Students choose a college/university category and type the institution name in the sign-in field. Roster institution names appear as suggestions, and the typed name is checked against the official record without case sensitivity.
 - Registration numbers and student emails are unique in the server database. OTP requests must match the official roster’s registration number and institution; students cannot choose a replacement email at sign-in.
 - The server records ballots and allows one ballot per active registration number across browsers and devices. Candidate choices are stored separately from student records, while admins can see participation status.
-- Institution-scoped admin accounts can add and disable roster entries and review participation and results for only their assigned college or university.
+- The public admin portal uses the listed ID `anyname`. After choosing a college or university category and entering its name, the admin can add/disable students and review roster and results for that institution.
 - Responsive navy, teal, and mint styling, candidate search, ballot confirmation, and a resend countdown.
 
 ## Free services and limitations
@@ -46,28 +46,12 @@ Set these Render environment variables:
 | --- | --- |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Private Supabase secret API key |
-| `ADMIN_ACCOUNTS` | Private JSON list of admin IDs, passwords, and their assigned institution |
 | `EMAIL` | Full Gmail sender address |
 | `EMAIL_PASSWORD` | Google App Password |
 | `OTP_SECRET` | Render-generated long random secret |
 | `NODE_ENV` | `production` |
 
-The admin opens `/admin.html` and signs in with the admin ID, institution category, college/university name, and password configured in Render. Each account is restricted to its assigned institution for roster changes and results. You can choose any admin ID, such as `anyname`. Store the real password only in Render; the public GitHub repository must not contain a working admin password because anyone could access student records and election controls.
-
-Set `ADMIN_ACCOUNTS` in Render as a JSON array. Add one object per institution administrator:
-
-```json
-[
-  {
-    "id": "anyname",
-    "password": "choose-a-long-private-password",
-    "institutionType": "College",
-    "institutionName": "Example College"
-  }
-]
-```
-
-The ID can be any name, but the admin must enter the institution category and name exactly as configured (capitalization is ignored). Keep each password private. The portal shows roster identity and whether each student voted, but it does not show who they voted for.
+The admin opens `/admin.html`, enters the listed ID `anyname`, chooses College or University, and types the institution name. The admin portal shows and changes records for the selected institution only. It shows roster identity and whether each student voted, but it does not show who they voted for.
 
 ## Run locally
 
@@ -92,6 +76,6 @@ Open `http://localhost:5000/login.html`. A Postgres database and the environment
 
 ## Deploy to Render and Vercel
 
-The Render Blueprint in `render.yaml` runs the Express service, provides a health check, and generates `OTP_SECRET`. Add the Supabase URL and secret API key, admin password, and Gmail values in Render Environment settings. The service is at `https://student-election-council-vu.onrender.com`.
+The Render Blueprint in `render.yaml` runs the Express service, provides a health check, and generates `OTP_SECRET`. Add the Supabase URL and secret API key and Gmail values in Render Environment settings. The public admin ID `anyname` requires no password. The service is at `https://student-election-council-vu.onrender.com`.
 
 The Vercel project serves pages from `public/`. Its `/api/*` and `/election` rewrites point to the Render backend. The live app is `https://serverelectioncouncil.vercel.app`. If Render assigns a different service URL, update both destinations in `vercel.json` before deploying Vercel.

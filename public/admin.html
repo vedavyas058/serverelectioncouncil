@@ -38,9 +38,7 @@
         <select id="adminInstitutionType" required><option value="">Choose college or university</option><option>College</option><option>University</option></select>
         <label for="adminInstitutionName">College or university name</label>
         <input id="adminInstitutionName" type="text" autocomplete="organization" maxlength="120" required />
-        <label for="adminPassword">Admin password</label>
-        <input id="adminPassword" type="password" autocomplete="current-password" required />
-        <button type="submit">Sign in as admin</button>
+        <button type="submit">Open institution admin</button>
       </form>
       <div id="adminTools" class="hidden">
         <p id="adminScope" class="subtle"></p>
@@ -155,10 +153,8 @@
             username: document.getElementById('adminUsername').value.trim(),
             institutionType: document.getElementById('adminInstitutionType').value,
             institutionName: document.getElementById('adminInstitutionName').value.trim(),
-            password: document.getElementById('adminPassword').value,
           }),
         });
-        document.getElementById('adminPassword').value = '';
         showAdmin(result.admin);
       } catch (error) { status(error.message, true); }
     });

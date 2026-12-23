@@ -13,6 +13,7 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const REQUEST_WINDOW_MS = 10 * 60 * 1000;
 const REQUEST_MAX_PER_IP = 5;
 const CANDIDATES = ['A Vivek', 'B Harshit', 'C Priya', 'D Nithin'];
+const PUBLIC_ADMIN_IDS = new Set(['anyname']);
 const OTP_SECRET = process.env.OTP_SECRET || crypto.randomBytes(32).toString('hex');
 const challenges = new Map();
 const requestsByIp = new Map();
@@ -79,7 +80,8 @@ function requireStudent(req, res, next) {
 
 function requireAdmin(req, res, next) {
   const session = readSession(req);
-  if (!session || session.role !== 'admin' || !session.adminId || !validInstitution(session.institutionType, session.institutionName)) {
+  if (!session || session.role !== 'admin' || !PUBLIC_ADMIN_IDS.has(session.adminId)
+    || !validInstitution(session.institutionType, session.institutionName)) {
     return res.status(401).json({ error: 'Admin sign-in is required.' });
   }
   req.admin = session;
@@ -164,18 +166,6 @@ function validInstitution(type, name) {
 function sameInstitutionName(left, right) {
   return String(left || '').trim().normalize('NFKC').toLocaleLowerCase('en')
     === String(right || '').trim().normalize('NFKC').toLocaleLowerCase('en');
-}
-
-function getAdminAccounts() {
-  try {
-    const accounts = JSON.parse(process.env.ADMIN_ACCOUNTS || '[]');
-    if (!Array.isArray(accounts)) return [];
-    return accounts.filter((account) => account && typeof account.id === 'string' && account.id.trim()
-      && typeof account.password === 'string' && account.password
-      && validInstitution(account.institutionType, account.institutionName));
-  } catch {
-    return [];
-  }
 }
 
 function institutionFilter(admin) {
@@ -304,20 +294,15 @@ app.post('/api/admin/login', (req, res) => {
   const username = String(req.body.username || '').trim();
   const institutionType = String(req.body.institutionType || '').trim();
   const institutionName = String(req.body.institutionName || '').trim();
-  const password = String(req.body.password || '');
-  const accounts = getAdminAccounts();
-  if (!accounts.length) return res.status(503).json({ error: 'Set institution-scoped ADMIN_ACCOUNTS in Render before using the admin portal.' });
   if (!validInstitution(institutionType, institutionName)) {
     return res.status(400).json({ error: 'Choose your college or university and enter its name.' });
   }
-  const account = accounts.find((item) => constantTimeEqual(username, item.id.trim())
-    && item.institutionType === institutionType && sameInstitutionName(item.institutionName, institutionName));
-  if (!account || !password || !constantTimeEqual(password, account.password)) {
-    return res.status(401).json({ error: 'Admin ID or password is incorrect.' });
+  if (!PUBLIC_ADMIN_IDS.has(username)) {
+    return res.status(401).json({ error: 'That admin ID is not listed in the README.' });
   }
   const admin = {
-    role: 'admin', adminId: account.id.trim(),
-    institutionType: account.institutionType, institutionName: account.institutionName.trim(),
+    role: 'admin', adminId: username,
+    institutionType, institutionName: institutionName.trim(),
   };
   setSessionCookie(res, createSessionToken(admin));
   return res.json({ authenticated: true, admin });
@@ -325,7 +310,8 @@ app.post('/api/admin/login', (req, res) => {
 
 app.get('/api/admin/session', (req, res) => {
   const session = readSession(req);
-  const authenticated = Boolean(session && session.role === 'admin' && session.adminId);
+  const authenticated = Boolean(session && session.role === 'admin' && PUBLIC_ADMIN_IDS.has(session.adminId)
+    && validInstitution(session.institutionType, session.institutionName));
   return res.json({ authenticated, admin: authenticated ? {
     adminId: session.adminId, institutionType: session.institutionType, institutionName: session.institutionName,
   } : null });
