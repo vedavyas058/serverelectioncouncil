@@ -3,196 +3,1001 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Election admin | Student Election Council</title>
+
   <link rel="stylesheet" href="/site.css" />
   <script src="/site.js" defer></script>
+
   <style>
-    .admin-shell { width: min(1160px, calc(100% - 32px)); margin: 32px auto; }
-    .admin-card { background: #fff; border: 1px solid #dce6ee; border-radius: 16px; padding: 24px; margin: 20px 0; box-shadow: 0 8px 26px #123a6210; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-    .admin-grid label { display: grid; gap: 6px; font-weight: 650; }
-    .admin-grid input, .admin-grid select, #adminPassword { min-height: 42px; border: 1px solid #afc0ce; border-radius: 8px; padding: 8px 10px; font: inherit; }
-    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .admin-actions button, .admin-grid + button, #loginForm button { min-height: 42px; padding: 8px 16px; margin-top: 16px; border: 0; border-radius: 8px; background: #1767a5; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    .admin-actions button.secondary { background: #607589; }
-    .admin-actions button.danger { background: #9d3030; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 800px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e0e7ed; vertical-align: top; }
-    th { color: #123a62; }
-    #adminStatus { min-height: 24px; color: #245a33; }
-    #adminStatus.error { color: #a12622; }
-    .subtle { color: #566b7f; line-height: 1.5; }
-    .hidden { display: none; }
+    .admin-shell {
+      width: min(1160px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .admin-card {
+      background: #fff;
+      border: 1px solid #dce6ee;
+      border-radius: 16px;
+      padding: 24px;
+      margin: 20px 0;
+      box-shadow: 0 8px 26px #123a6210;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .admin-grid label,
+    #loginForm label {
+      display: grid;
+      gap: 6px;
+      font-weight: 650;
+      margin-top: 12px;
+    }
+
+    .admin-grid input,
+    .admin-grid select,
+    #loginForm input,
+    #loginForm select {
+      min-height: 42px;
+      border: 1px solid #afc0ce;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 8px 16px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #1767a5;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: #607589;
+    }
+
+    button.danger {
+      background: #9d3030;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e0e7ed;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #123a62;
+    }
+
+    #adminStatus {
+      min-height: 24px;
+      color: #245a33;
+    }
+
+    #adminStatus.error {
+      color: #a12622;
+    }
+
+    .subtle {
+      color: #566b7f;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .stat-card {
+      background: #f4f8fc;
+      border: 1px solid #dce6ee;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .stat-card h3 {
+      font-size: 14px;
+      color: #566b7f;
+      margin: 0 0 10px;
+    }
+
+    .stat-card strong {
+      font-size: 28px;
+      color: #123a62;
+    }
+
+    .voted {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .not-voted {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .disabled-student {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .active-student {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    #registrationNumber {
+      text-transform: uppercase;
+    }
   </style>
 </head>
+
 <body>
+
   <main class="admin-shell">
+
+    <!-- ADMIN LOGIN -->
+
     <section class="admin-card">
+
       <h1>Election admin</h1>
-      <p class="subtle">Each admin account is limited to its assigned college or university. Ballot choices are not linked to student records.</p>
+
+      <p class="subtle">
+        Manage your institution's student roster and election results.
+        Ballot choices are stored separately from student records.
+      </p>
+
       <form id="loginForm">
-        <label for="adminUsername">Admin ID</label>
-        <input id="adminUsername" type="text" autocomplete="username" required />
-        <label for="adminInstitutionType">Institution category</label>
-        <select id="adminInstitutionType" required><option value="">Choose college or university</option><option>College</option><option>University</option></select>
-        <label for="adminInstitutionName">College or university name</label>
-        <input id="adminInstitutionName" type="text" autocomplete="organization" maxlength="120" required />
-        <button type="submit">Open institution admin</button>
+
+        <label for="adminUsername">
+          Admin ID
+        </label>
+
+        <input
+          id="adminUsername"
+          type="text"
+          autocomplete="username"
+          placeholder="Enter admin ID"
+          required
+        />
+
+        <label for="adminInstitutionType">
+          Institution category
+        </label>
+
+        <select id="adminInstitutionType" required>
+          <option value="">Choose college or university</option>
+          <option value="College">College</option>
+          <option value="University">University</option>
+        </select>
+
+        <label for="adminInstitutionName">
+          College or university name
+        </label>
+
+        <input
+          id="adminInstitutionName"
+          type="text"
+          autocomplete="organization"
+          maxlength="120"
+          placeholder="Enter institution name"
+          required
+        />
+
+        <button type="submit">
+          Open institution admin
+        </button>
+
       </form>
+
+      <!-- ADMIN DASHBOARD -->
+
       <div id="adminTools" class="hidden">
+
         <p id="adminScope" class="subtle"></p>
-        <div class="admin-actions"><button class="secondary" id="refreshButton" type="button">Refresh roster and results</button><button class="secondary" id="logoutButton" type="button">Sign out</button></div>
+
+        <div class="admin-actions">
+
+          <button
+            class="secondary"
+            id="refreshButton"
+            type="button"
+          >
+            Refresh roster and results
+          </button>
+
+          <button
+            class="secondary"
+            id="logoutButton"
+            type="button"
+          >
+            Sign out
+          </button>
+
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="stats-grid">
+
+          <div class="stat-card">
+            <h3>Total registered students</h3>
+            <strong id="totalStudents">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <h3>Students voted</h3>
+            <strong id="votedStudents">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <h3>Not voted</h3>
+            <strong id="pendingStudents">0</strong>
+          </div>
+
+          <div class="stat-card">
+            <h3>Participation</h3>
+            <strong id="participationRate">0%</strong>
+          </div>
+
+        </div>
+
+        <!-- ADD STUDENT -->
+
         <section aria-labelledby="addStudentHeading">
-          <h2 id="addStudentHeading">Add official roster entry</h2>
-          <p class="subtle">Add students from your college or university’s official roster. Duplicate registration numbers and emails are rejected.</p>
+
+          <h2 id="addStudentHeading">
+            Add official roster entry
+          </h2>
+
+          <p class="subtle">
+            Enter the student's registration number.
+            Duplicate registration numbers are not allowed.
+            Students who have already voted cannot sign in again.
+          </p>
+
           <form id="studentForm">
+
             <div class="admin-grid">
-              <label>Student full name<input name="fullName" autocomplete="name" maxlength="120" required /></label>
-              <label>Registration number<input name="registrationNumber" maxlength="24" required /></label>
-              <label>Student email<input name="email" type="email" maxlength="254" required /></label>
+
+              <label for="registrationNumber">
+
+                Registration number
+
+                <input
+                  id="registrationNumber"
+                  name="registrationNumber"
+                  type="text"
+                  minlength="5"
+                  maxlength="24"
+                  pattern="[A-Za-z0-9\-]{5,24}"
+                  placeholder="Enter registration number"
+                  autocomplete="off"
+                  required
+                />
+
+              </label>
+
             </div>
-            <button type="submit">Add student to roster</button>
+
+            <button id="addStudentButton" type="submit">
+              Add student to roster
+            </button>
+
           </form>
+
         </section>
+
       </div>
-      <p id="adminStatus" role="status" aria-live="polite"></p>
+
+      <p
+        id="adminStatus"
+        role="status"
+        aria-live="polite"
+      ></p>
+
     </section>
+
+    <!-- STUDENT ROSTER -->
+
     <section id="rosterSection" class="admin-card hidden">
+
       <h2>Student roster and participation</h2>
-      <p class="subtle">Admins can review names and email addresses from the roster and see whether a ballot was submitted. Disabling a record prevents sign-in and voting while preserving the audit.</p>
-      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Registration</th><th>Email</th><th>Institution</th><th>Ballot status</th><th>Roster status</th><th>Admin action</th></tr></thead><tbody id="studentsBody"></tbody></table></div>
+
+      <p class="subtle">
+        View registered students and their voting status.
+        Disabling a student prevents login and voting without
+        deleting previously recorded votes.
+      </p>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Registration number</th>
+              <th>Institution</th>
+              <th>Ballot status</th>
+              <th>Roster status</th>
+              <th>Admin action</th>
+            </tr>
+          </thead>
+
+          <tbody id="studentsBody"></tbody>
+
+        </table>
+
+      </div>
+
     </section>
+
+    <!-- ELECTION RESULTS -->
+
     <section id="resultsSection" class="admin-card hidden">
+
       <h2>Results by college or university</h2>
-      <button id="exportResults" type="button">Export results CSV</button>
-      <div class="table-wrap"><table><thead><tr><th>Institution category</th><th>Institution</th><th>Candidate</th><th>Votes</th></tr></thead><tbody id="resultsBody"></tbody></table></div>
+
+      <button id="exportResults" type="button">
+        Export results CSV
+      </button>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Institution category</th>
+              <th>Institution</th>
+              <th>Candidate</th>
+              <th>Votes</th>
+            </tr>
+          </thead>
+
+          <tbody id="resultsBody"></tbody>
+
+        </table>
+
+      </div>
+
     </section>
+
   </main>
+
   <script>
+
     const loginForm = document.getElementById('loginForm');
+    const studentForm = document.getElementById('studentForm');
     const adminTools = document.getElementById('adminTools');
     const rosterSection = document.getElementById('rosterSection');
     const resultsSection = document.getElementById('resultsSection');
     const adminStatus = document.getElementById('adminStatus');
+
+    const registrationInput =
+      document.getElementById('registrationNumber');
+
+    const addStudentButton =
+      document.getElementById('addStudentButton');
+
     let currentResults = [];
 
+    // ================================
+    // STATUS MESSAGES
+    // ================================
+
     function status(message, error = false) {
+
       adminStatus.textContent = message;
+
       adminStatus.classList.toggle('error', error);
+
     }
+
+    // ================================
+    // API REQUEST
+    // ================================
 
     async function api(url, options = {}) {
-      const response = await fetch(url, { credentials: 'same-origin', ...options });
-      const result = response.status === 204 ? {} : await response.json();
-      if (!response.ok) throw new Error(result.error || 'The request did not complete.');
+
+      const response = await fetch(url, {
+        credentials: 'same-origin',
+        ...options
+      });
+
+      let result = {};
+
+      if (response.status !== 204) {
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error('Invalid response from server.');
+        }
+
+      }
+
+      if (!response.ok) {
+
+        throw new Error(
+          result.error || 'The request did not complete.'
+        );
+
+      }
+
       return result;
+
     }
+
+    // ================================
+    // DISPLAY ADMIN DASHBOARD
+    // ================================
 
     function showAdmin(admin) {
+
       loginForm.classList.add('hidden');
+
       adminTools.classList.remove('hidden');
+
       rosterSection.classList.remove('hidden');
+
       resultsSection.classList.remove('hidden');
-      document.getElementById('adminScope').textContent = `Signed in as ${admin.adminId} · ${admin.institutionType}: ${admin.institutionName}`;
+
+      document.getElementById('adminScope').textContent =
+        `Signed in as ${admin.adminId} · ${admin.institutionType}: ${admin.institutionName}`;
+
       refreshData();
+
     }
 
-    async function refreshData() {
-      try {
-        const [roster, results] = await Promise.all([api('/api/admin/students'), api('/api/admin/results')]);
-        currentResults = results.results;
-        const studentsBody = document.getElementById('studentsBody');
-        studentsBody.replaceChildren();
-        roster.students.forEach((student) => {
-          const row = document.createElement('tr');
-          [student.fullName, student.registrationNumber, student.email,
-            `${student.institutionType}: ${student.institutionName}`,
-            student.votedAt ? `Voted ${new Date(student.votedAt).toLocaleString()}` : 'Not voted',
-            student.active ? 'Active' : 'Disabled'].forEach((value) => {
-            const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
-          });
-          const actionCell = document.createElement('td');
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = student.active ? 'danger' : 'secondary';
-          button.textContent = student.active ? 'Disable' : 'Enable';
-          button.addEventListener('click', async () => {
-            try {
-              await api(`/api/admin/students/${encodeURIComponent(student.registrationNumber)}`, {
-                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ active: !student.active }),
-              });
-              status(student.active ? 'Student disabled; their ballot audit was preserved.' : 'Student enabled.');
-              refreshData();
-            } catch (error) { status(error.message, true); }
-          });
-          actionCell.append(button); row.append(actionCell); studentsBody.append(row);
-        });
-        const resultsBody = document.getElementById('resultsBody');
-        resultsBody.replaceChildren();
-        results.results.forEach((item) => {
-          const row = document.createElement('tr');
-          [item.institutionType, item.institutionName, item.candidate, String(item.votes)].forEach((value) => {
-            const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
-          });
-          resultsBody.append(row);
-        });
-        status(`Loaded ${roster.students.length} roster record${roster.students.length === 1 ? '' : 's'}.`);
-      } catch (error) {
-        status(error.message, true);
-      }
+    // ================================
+    // UPDATE STATISTICS
+    // ================================
+
+    function updateStatistics(students) {
+
+      const total = students.length;
+
+      const voted = students.filter(
+        student => Boolean(student.votedAt)
+      ).length;
+
+      const pending = total - voted;
+
+      const participation = total > 0
+        ? ((voted / total) * 100).toFixed(1)
+        : 0;
+
+      document.getElementById('totalStudents').textContent =
+        total;
+
+      document.getElementById('votedStudents').textContent =
+        voted;
+
+      document.getElementById('pendingStudents').textContent =
+        pending;
+
+      document.getElementById('participationRate').textContent =
+        `${participation}%`;
+
     }
+
+    // ================================
+    // REFRESH STUDENTS AND RESULTS
+    // ================================
+
+    async function refreshData(showLoadedStatus = true) {
+
+      try {
+
+        const [roster, results] = await Promise.all([
+
+          api('/api/admin/students'),
+
+          api('/api/admin/results')
+
+        ]);
+
+        const students = roster.students || [];
+
+        currentResults = results.results || [];
+
+        updateStatistics(students);
+
+        const studentsBody =
+          document.getElementById('studentsBody');
+
+        studentsBody.replaceChildren();
+
+        // EMPTY ROSTER
+
+        if (students.length === 0) {
+
+          const row = document.createElement('tr');
+
+          const cell = document.createElement('td');
+
+          cell.colSpan = 5;
+
+          cell.textContent = 'No students registered yet.';
+
+          row.append(cell);
+
+          studentsBody.append(row);
+
+        }
+
+        // DISPLAY STUDENTS
+
+        students.forEach((student) => {
+
+          const row = document.createElement('tr');
+
+          const registrationCell =
+            document.createElement('td');
+
+          registrationCell.textContent =
+            student.registrationNumber;
+
+          row.append(registrationCell);
+
+          const institutionCell =
+            document.createElement('td');
+
+          institutionCell.textContent =
+            `${student.institutionType}: ${student.institutionName}`;
+
+          row.append(institutionCell);
+
+          const ballotCell =
+            document.createElement('td');
+
+          if (student.votedAt) {
+
+            ballotCell.textContent = 'Voted';
+
+            ballotCell.className = 'voted';
+
+          } else {
+
+            ballotCell.textContent = 'Not voted';
+
+            ballotCell.className = 'not-voted';
+
+          }
+
+          row.append(ballotCell);
+
+          const rosterCell =
+            document.createElement('td');
+
+          rosterCell.textContent =
+            student.active ? 'Active' : 'Disabled';
+
+          rosterCell.className =
+            student.active
+              ? 'active-student'
+              : 'disabled-student';
+
+          row.append(rosterCell);
+
+          // ENABLE OR DISABLE STUDENT
+
+          const actionCell =
+            document.createElement('td');
+
+          const button =
+            document.createElement('button');
+
+          button.type = 'button';
+
+          button.className =
+            student.active ? 'danger' : 'secondary';
+
+          button.textContent =
+            student.active ? 'Disable' : 'Enable';
+
+          button.addEventListener('click', async () => {
+
+            button.disabled = true;
+
+            try {
+
+              await api(
+                `/api/admin/students/${encodeURIComponent(student.registrationNumber)}`,
+                {
+                  method: 'PATCH',
+
+                  headers: {
+                    'Content-Type': 'application/json'
+                  },
+
+                  body: JSON.stringify({
+                    active: !student.active
+                  })
+                }
+              );
+
+              status(
+                student.active
+                  ? 'Student disabled. Existing votes are preserved.'
+                  : 'Student enabled successfully.'
+              );
+
+              await refreshData(false);
+
+            } catch (error) {
+
+              status(error.message, true);
+
+            } finally {
+
+              button.disabled = false;
+
+            }
+
+          });
+
+          actionCell.append(button);
+
+          row.append(actionCell);
+
+          studentsBody.append(row);
+
+        });
+
+        // DISPLAY ELECTION RESULTS
+
+        const resultsBody =
+          document.getElementById('resultsBody');
+
+        resultsBody.replaceChildren();
+
+        if (currentResults.length === 0) {
+
+          const row = document.createElement('tr');
+
+          const cell = document.createElement('td');
+
+          cell.colSpan = 4;
+
+          cell.textContent = 'No votes recorded yet.';
+
+          row.append(cell);
+
+          resultsBody.append(row);
+
+        }
+
+        currentResults.forEach((item) => {
+
+          const row = document.createElement('tr');
+
+          [
+            item.institutionType,
+            item.institutionName,
+            item.candidate,
+            String(item.votes)
+          ].forEach((value) => {
+
+            const cell = document.createElement('td');
+
+            cell.textContent = value;
+
+            row.append(cell);
+
+          });
+
+          resultsBody.append(row);
+
+        });
+
+        if (showLoadedStatus) {
+
+          status(`Loaded ${students.length} roster records.`);
+
+        }
+
+      } catch (error) {
+
+        status(error.message, true);
+
+      }
+
+    }
+
+    // ================================
+    // ADMIN LOGIN
+    // ================================
 
     loginForm.addEventListener('submit', async (event) => {
+
       event.preventDefault();
+
+      const submitButton =
+        loginForm.querySelector('button[type="submit"]');
+
+      submitButton.disabled = true;
+
       try {
+
         const result = await api('/api/admin/login', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+
+          method: 'POST',
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
           body: JSON.stringify({
-            username: document.getElementById('adminUsername').value.trim(),
-            institutionType: document.getElementById('adminInstitutionType').value,
-            institutionName: document.getElementById('adminInstitutionName').value.trim(),
-          }),
+
+            username:
+              document.getElementById('adminUsername')
+                .value.trim(),
+
+            institutionType:
+              document.getElementById('adminInstitutionType')
+                .value,
+
+            institutionName:
+              document.getElementById('adminInstitutionName')
+                .value.trim()
+
+          })
+
         });
+
         showAdmin(result.admin);
-      } catch (error) { status(error.message, true); }
+
+      } catch (error) {
+
+        status(error.message, true);
+
+      } finally {
+
+        submitButton.disabled = false;
+
+      }
+
     });
 
-    document.getElementById('studentForm').addEventListener('submit', async (event) => {
+    // ================================
+    // NORMALIZE REGISTRATION NUMBER
+    // ================================
+
+    registrationInput.addEventListener('input', () => {
+
+      registrationInput.value =
+        registrationInput.value.toUpperCase();
+
+    });
+
+    // ================================
+    // ADD STUDENT
+    // REGISTRATION NUMBER ONLY
+    // ================================
+
+    studentForm.addEventListener('submit', async (event) => {
+
       event.preventDefault();
-      const form = new FormData(event.currentTarget);
-      const student = Object.fromEntries(form.entries());
+
+      const registrationNumber =
+        registrationInput.value.trim().toUpperCase();
+
+      if (!/^[A-Z0-9-]{5,24}$/.test(registrationNumber)) {
+
+        status('Enter a valid registration number.', true);
+
+        return;
+
+      }
+
+      addStudentButton.disabled = true;
+
+      addStudentButton.textContent = 'Adding student...';
+
       try {
+
         const result = await api('/api/admin/students', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(student),
+
+          method: 'POST',
+
+          headers: {
+            'Content-Type': 'application/json'
+          },
+
+          body: JSON.stringify({
+            registrationNumber
+          })
+
         });
-        event.currentTarget.reset();
+
+        studentForm.reset();
+
         status(result.message);
-        refreshData();
-      } catch (error) { status(error.message, true); }
+
+        await refreshData(false);
+
+        registrationInput.focus();
+
+      } catch (error) {
+
+        status(error.message, true);
+
+      } finally {
+
+        addStudentButton.disabled = false;
+
+        addStudentButton.textContent =
+          'Add student to roster';
+
+      }
+
     });
 
-    document.getElementById('refreshButton').addEventListener('click', refreshData);
-    document.getElementById('exportResults').addEventListener('click', () => {
-      const rows = [
-        ['Institution category', 'Institution', 'Candidate', 'Votes'],
-        ...currentResults.map((item) => [item.institutionType, item.institutionName, item.candidate, item.votes]),
-      ];
-      const csv = rows.map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'student-election-results.csv';
-      link.click();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById('logoutButton').addEventListener('click', async () => {
-      await api('/api/admin/logout', { method: 'POST' });
-      window.location.reload();
-    });
+    // ================================
+    // REFRESH BUTTON
+    // ================================
 
-    api('/api/admin/session').then((session) => { if (session.authenticated) showAdmin(session.admin); }).catch(() => {});
+    document.getElementById('refreshButton')
+      .addEventListener('click', () => refreshData());
+
+    // ================================
+    // EXPORT RESULTS AS CSV
+    // ================================
+
+    document.getElementById('exportResults')
+      .addEventListener('click', () => {
+
+        const rows = [
+
+          [
+            'Institution category',
+            'Institution',
+            'Candidate',
+            'Votes'
+          ],
+
+          ...currentResults.map((item) => [
+
+            item.institutionType,
+
+            item.institutionName,
+
+            item.candidate,
+
+            item.votes
+
+          ])
+
+        ];
+
+        function csvCell(value) {
+
+          let text = String(value ?? '');
+
+          if (/^[\s]*[=+\-@]/.test(text) ||
+              /^[\t\r\n]/.test(text)) {
+
+            text = "'" + text;
+
+          }
+
+          return `"${text.replaceAll('"', '""')}"`;
+
+        }
+
+        const csv = rows.map((row) =>
+          row.map(csvCell).join(',')
+        ).join('\r\n');
+
+        const url = URL.createObjectURL(
+
+          new Blob([csv], {
+            type: 'text/csv;charset=utf-8'
+          })
+
+        );
+
+        const link = document.createElement('a');
+
+        link.href = url;
+
+        link.download = 'student-election-results.csv';
+
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      });
+
+    // ================================
+    // ADMIN LOGOUT
+    // ================================
+
+    document.getElementById('logoutButton')
+      .addEventListener('click', async () => {
+
+        try {
+
+          await api('/api/admin/logout', {
+            method: 'POST'
+          });
+
+          window.location.reload();
+
+        } catch (error) {
+
+          status(error.message, true);
+
+        }
+
+      });
+
+    // ================================
+    // CHECK EXISTING ADMIN SESSION
+    // ================================
+
+    api('/api/admin/session')
+
+      .then((session) => {
+
+        if (session.authenticated) {
+
+          showAdmin(session.admin);
+
+        }
+
+      })
+
+      .catch(() => {});
+
   </script>
+
 </body>
 </html>
