@@ -3,163 +3,628 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Student sign in | Election Council</title>
+
   <style>
-    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #17243a; background: #eaf1f8; }
-    * { box-sizing: border-box; }
-    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(135deg, #dfeefa, #f5f8fc 55%, #dce8f2); }
-    main { width: min(100%, 480px); margin-top: 34px; padding: 34px; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #16365a24; }
-    .admin-link { position: fixed; top: 18px; right: 22px; padding: 10px 14px; border-radius: 8px; background: #123a62; color: #fff; font-weight: 650; text-decoration: none; }
-    h1 { margin: 0 0 8px; color: #123a62; font-size: 1.75rem; }
-    .intro { margin: 0 0 24px; color: #536579; line-height: 1.5; }
-    label { display: block; margin: 16px 0 6px; font-weight: 650; }
-    input, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9c8d8; border-radius: 8px; font: inherit; background: white; }
-    input:focus, select:focus { outline: 3px solid #2d83ca33; border-color: #2877b8; }
-    button { width: 100%; min-height: 46px; margin-top: 18px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1767a5; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-    button:hover { background: #0e548c; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .hidden { display: none; }
-    #status { min-height: 24px; margin: 16px 0 0; color: #245a33; line-height: 1.45; }
-    #status.error { color: #a12622; }
-    .hint { margin: 8px 0 0; color: #657589; font-size: .9rem; line-height: 1.4; }
-    @media (max-width: 520px) { main { padding: 24px; } }
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #17243a;
+      background: #eaf1f8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(
+        135deg,
+        #dfeefa,
+        #f5f8fc 55%,
+        #dce8f2
+      );
+    }
+
+    main {
+      width: min(100%, 480px);
+      margin-top: 34px;
+      padding: 34px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 18px 55px #16365a24;
+    }
+
+    .admin-link {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #123a62;
+      color: #fff;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: #123a62;
+      font-size: 1.75rem;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #536579;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 6px;
+      font-weight: 650;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #b9c8d8;
+      border-radius: 8px;
+      font: inherit;
+      background: white;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 3px solid #2d83ca33;
+      border-color: #2877b8;
+    }
+
+    button {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 18px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #1767a5;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0e548c;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #status {
+      min-height: 24px;
+      margin: 16px 0 0;
+      color: #245a33;
+      line-height: 1.45;
+    }
+
+    #status.error {
+      color: #a12622;
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: #657589;
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+
+    .notice {
+      background: #f0f6fc;
+      border: 1px solid #d6e5f3;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 20px;
+      font-size: .9rem;
+      color: #34536e;
+      line-height: 1.6;
+    }
+
+    #registrationNumber {
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding: 24px;
+      }
+    }
   </style>
+
   <link rel="stylesheet" href="/site.css" />
   <script src="/site.js" defer></script>
+
 </head>
+
 <body>
-  <a class="admin-link" href="/admin.html">Admin login</a>
+
+  <a class="admin-link" href="/admin.html">
+    Admin login
+  </a>
+
   <main>
+
     <h1>Student sign in</h1>
-    <p class="intro">Choose your college or university category, type your institution name, and enter your registration number. We’ll send one sign-in code to the email on the official student roster.</p>
-    <form id="requestForm">
-      <label for="institutionType">Institution category</label>
+
+    <p class="intro">
+      Select your college or university and enter your
+      registration number to participate in the election.
+    </p>
+
+    <form id="loginForm">
+
+      <!-- INSTITUTION CATEGORY -->
+
+      <label for="institutionType">
+        Institution category
+      </label>
+
       <select id="institutionType" required>
-        <option value="">Choose college or university</option>
-        <option value="College">College</option>
-        <option value="University">University</option>
+
+        <option value="">
+          Choose college or university
+        </option>
+
+        <option value="College">
+          College
+        </option>
+
+        <option value="University">
+          University
+        </option>
+
       </select>
-      <label for="institutionName">College or university name</label>
-      <input id="institutionName" name="institutionName" type="text" list="institutionSuggestions" autocomplete="organization" maxlength="120" placeholder="Type your college or university name" required />
+
+      <!-- INSTITUTION NAME -->
+
+      <label for="institutionName">
+        College or university name
+      </label>
+
+      <input
+        id="institutionName"
+        name="institutionName"
+        type="text"
+        list="institutionSuggestions"
+        autocomplete="organization"
+        maxlength="120"
+        placeholder="Enter your institution name"
+        required
+      />
+
       <datalist id="institutionSuggestions"></datalist>
-      <label for="registrationNumber">Student registration number</label>
-      <input id="registrationNumber" name="registrationNumber" autocomplete="username" maxlength="24" required />
-      <label for="studentEmail">Student email</label>
-      <input id="studentEmail" name="studentEmail" type="email" autocomplete="email" maxlength="254" placeholder="Enter your roster email" required />
-      <p class="hint">The roster name, registration number, institution and email are managed by the election admin. Email verification alone does not add someone to the voter roster.</p>
-      <button id="sendButton" type="submit">Send email code</button>
+
+      <!-- REGISTRATION NUMBER -->
+
+      <label for="registrationNumber">
+        Student registration number
+      </label>
+
+      <input
+        id="registrationNumber"
+        name="registrationNumber"
+        type="text"
+        autocomplete="username"
+        minlength="5"
+        maxlength="24"
+        pattern="[A-Za-z0-9\-]{5,24}"
+        placeholder="Enter registration number"
+        required
+      />
+
+      <p class="hint">
+        Your registration number must be registered
+        by your institution's election administrator.
+      </p>
+
+      <button id="loginButton" type="submit">
+        Sign in and enter election
+      </button>
+
     </form>
-    <form id="verifyForm" class="hidden">
-      <label for="emailCode">Code sent to your roster email</label>
-      <input id="emailCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
-      <button id="verifyButton" type="submit">Verify and enter election</button>
-    </form>
-    <p id="status" role="status" aria-live="polite"></p>
+
+    <!-- INFORMATION -->
+
+    <div class="notice">
+
+      <strong>Election rules</strong>
+
+      <ul>
+        <li>Only registered students can participate.</li>
+        <li>Each student can submit only one vote.</li>
+        <li>Students who have already voted cannot sign in again.</li>
+        <li>Ballot choices are stored separately from student records.</li>
+      </ul>
+
+    </div>
+
+    <p
+      id="status"
+      role="status"
+      aria-live="polite"
+    ></p>
+
   </main>
+
   <script>
-    const requestForm = document.getElementById('requestForm');
-    const verifyForm = document.getElementById('verifyForm');
-    const statusText = document.getElementById('status');
-    const sendButton = document.getElementById('sendButton');
-    const verifyButton = document.getElementById('verifyButton');
-    const institutionType = document.getElementById('institutionType');
-    const institutionName = document.getElementById('institutionName');
-    const institutionSuggestions = document.getElementById('institutionSuggestions');
-    let resendTimer;
+
+    const loginForm =
+      document.getElementById('loginForm');
+
+    const statusText =
+      document.getElementById('status');
+
+    const loginButton =
+      document.getElementById('loginButton');
+
+    const institutionType =
+      document.getElementById('institutionType');
+
+    const institutionName =
+      document.getElementById('institutionName');
+
+    const institutionSuggestions =
+      document.getElementById('institutionSuggestions');
+
+    const registrationNumber =
+      document.getElementById('registrationNumber');
+
+    let institutions = [];
+
+    // ================================
+    // STATUS MESSAGES
+    // ================================
 
     function showStatus(message, isError = false) {
+
       statusText.textContent = message;
-      statusText.classList.toggle('error', isError);
+
+      statusText.classList.toggle(
+        'error',
+        isError
+      );
+
     }
+
+    // ================================
+    // INSTITUTION SUGGESTIONS
+    // ================================
+
+    function updateInstitutionSuggestions() {
+
+      institutionSuggestions.replaceChildren();
+
+      const selectedType = institutionType.value;
+
+      if (!selectedType) {
+
+        showStatus('');
+
+        return;
+
+      }
+
+      const matchingInstitutions =
+        institutions.filter(
+          item => item.institutionType === selectedType
+        );
+
+      matchingInstitutions.forEach((item) => {
+
+        institutionSuggestions.append(
+          new Option(
+            item.institutionName,
+            item.institutionName
+          )
+        );
+
+      });
+
+      if (matchingInstitutions.length === 0) {
+
+        showStatus(
+          'No active student roster is available for this category yet.',
+          true
+        );
+
+      } else {
+
+        showStatus('');
+
+      }
+
+    }
+
+    // ================================
+    // LOAD REGISTERED INSTITUTIONS
+    // ================================
 
     async function loadInstitutions() {
+
       try {
-        const response = await fetch('/api/institutions');
+
+        const response = await fetch(
+          '/api/institutions',
+          {
+            credentials: 'same-origin'
+          }
+        );
+
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Roster is not configured yet.');
-        institutionType.addEventListener('change', () => {
-          institutionSuggestions.replaceChildren();
-          result.institutions.filter((item) => item.institutionType === institutionType.value)
-            .forEach((item) => institutionSuggestions.append(new Option(item.institutionName, item.institutionName)));
-          institutionName.value = '';
-          if (!institutionType.value) showStatus('');
-          else if (institutionSuggestions.options.length === 0) showStatus('No active roster is available for that category yet.', true);
-          else showStatus('');
-        });
-        if (result.institutions.length === 0) showStatus('The election admin needs to add the official student roster first.', true);
+
+        if (!response.ok) {
+
+          throw new Error(
+            result.error ||
+            'Could not load institutions.'
+          );
+
+        }
+
+        institutions = result.institutions || [];
+
+        if (institutions.length === 0) {
+
+          showStatus(
+            'The election administrator must add student registration numbers first.',
+            true
+          );
+
+          return;
+
+        }
+
+        if (institutionType.value) {
+
+          updateInstitutionSuggestions();
+
+        }
+
       } catch (error) {
+
         showStatus(error.message, true);
+
       }
+
     }
+
+    // ================================
+    // INSTITUTION CATEGORY CHANGE
+    // ================================
+
+    institutionType.addEventListener(
+      'change',
+      () => {
+
+        institutionName.value = '';
+
+        updateInstitutionSuggestions();
+
+      }
+    );
+
+    // ================================
+    // AUTOMATIC UPPERCASE
+    // ================================
+
+    registrationNumber.addEventListener(
+      'input',
+      () => {
+
+        registrationNumber.value =
+          registrationNumber.value.toUpperCase();
+
+      }
+    );
+
+    // ================================
+    // STUDENT LOGIN
+    // ================================
+
+    loginForm.addEventListener(
+      'submit',
+      async (event) => {
+
+        event.preventDefault();
+
+        const regNumber =
+          registrationNumber.value
+            .trim()
+            .toUpperCase();
+
+        const selectedType =
+          institutionType.value;
+
+        const selectedInstitution =
+          institutionName.value.trim();
+
+        // Validate registration number
+
+        if (!/^[A-Z0-9-]{5,24}$/.test(regNumber)) {
+
+          showStatus(
+            'Enter a valid registration number.',
+            true
+          );
+
+          return;
+
+        }
+
+        // Validate institution category
+
+        if (!['College', 'University'].includes(selectedType)) {
+
+          showStatus(
+            'Please select your institution category.',
+            true
+          );
+
+          return;
+
+        }
+
+        // Validate institution name
+
+        if (selectedInstitution.length < 2) {
+
+          showStatus(
+            'Please enter your institution name.',
+            true
+          );
+
+          return;
+
+        }
+
+        loginButton.disabled = true;
+
+        loginButton.textContent =
+          'Checking registration number...';
+
+        showStatus(
+          'Checking your eligibility...'
+        );
+
+        try {
+
+          const response = await fetch(
+            '/api/auth/login',
+            {
+              method: 'POST',
+
+              credentials: 'same-origin',
+
+              headers: {
+                'Content-Type': 'application/json'
+              },
+
+              body: JSON.stringify({
+
+                registrationNumber: regNumber,
+
+                institutionType: selectedType,
+
+                institutionName: selectedInstitution
+
+              })
+            }
+          );
+
+          const result = await response.json();
+
+          // Reject students who have already voted
+
+          if (response.status === 409) {
+
+            throw new Error(
+              result.error ||
+              'You have already voted. You cannot vote again.'
+            );
+
+          }
+
+          // Reject invalid or inactive students
+
+          if (response.status === 403) {
+
+            throw new Error(
+              result.error ||
+              'Your registration number is not on the active student roster.'
+            );
+
+          }
+
+          // Handle other server errors
+
+          if (!response.ok) {
+
+            throw new Error(
+              result.error ||
+              'Could not sign in. Please try again.'
+            );
+
+          }
+
+          // Maintain compatibility with existing frontend
+
+          try {
+
+            localStorage.setItem(
+              'loggedInUser',
+              result.registrationNumber
+            );
+
+            localStorage.setItem(
+              'loggedIn',
+              'true'
+            );
+
+          } catch {
+            // The server session remains authoritative.
+          }
+
+          showStatus(
+            'Login successful. Opening election...'
+          );
+
+          window.location.assign('/election');
+
+        } catch (error) {
+
+          showStatus(error.message, true);
+
+          try {
+
+            localStorage.removeItem('loggedInUser');
+
+            localStorage.removeItem('loggedIn');
+
+          } catch {
+            // Storage may be unavailable.
+          }
+
+          loginButton.disabled = false;
+
+          loginButton.textContent =
+            'Sign in and enter election';
+
+        }
+
+      }
+    );
+
+    // ================================
+    // INITIALIZE PAGE
+    // ================================
+
     loadInstitutions();
 
-    function startResendTimer() {
-      let seconds = 60;
-      sendButton.disabled = true;
-      sendButton.textContent = `Resend email code in ${seconds}s`;
-      window.clearInterval(resendTimer);
-      resendTimer = window.setInterval(() => {
-        seconds -= 1;
-        if (seconds <= 0) {
-          window.clearInterval(resendTimer);
-          sendButton.disabled = false;
-          sendButton.textContent = 'Resend email code';
-          return;
-        }
-        sendButton.textContent = `Resend email code in ${seconds}s`;
-      }, 1000);
-    }
-
-    requestForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      sendButton.disabled = true;
-      showStatus('Sending your email code…');
-      try {
-        const response = await fetch('/api/otp/request', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            registrationNumber: document.getElementById('registrationNumber').value.trim(),
-            email: document.getElementById('studentEmail').value.trim(),
-            institutionType: institutionType.value,
-            institutionName: institutionName.value.trim(),
-          }),
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not send the code.');
-        verifyForm.classList.remove('hidden');
-        document.getElementById('emailCode').focus();
-        showStatus(result.message);
-        startResendTimer();
-      } catch (error) {
-        sendButton.disabled = false;
-        sendButton.textContent = 'Send email code';
-        showStatus(error.message, true);
-      }
-    });
-
-    verifyForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      verifyButton.disabled = true;
-      showStatus('Checking your code…');
-      try {
-        const response = await fetch('/api/otp/verify', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            registrationNumber: document.getElementById('registrationNumber').value.trim(),
-            emailCode: document.getElementById('emailCode').value.trim(),
-          }),
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not verify the code.');
-        localStorage.setItem('loggedInUser', result.registrationNumber);
-        localStorage.setItem('loggedIn', 'true');
-        window.location.assign('/election');
-      } catch (error) {
-        showStatus(error.message, true);
-      } finally {
-        verifyButton.disabled = false;
-      }
-    });
   </script>
+
 </body>
 </html>
