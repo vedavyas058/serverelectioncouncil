@@ -3,36 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
   <title>Online Student Council Election</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Segoe UI', sans-serif;
-      background: url('images/voting-bg.jpg') no-repeat center center fixed;
+      background: url('/images/voting-bg.jpg') no-repeat center center fixed;
       background-size: cover;
       display: flex;
       margin: 0;
       color: black;
       min-height: 100vh;
     }
+
     .sidebar {
       position: fixed;
       left: 0;
       top: 0;
       height: 100%;
-      width: 200px;
+      width: 240px;
       background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(8px);
       padding: 20px;
       color: black;
     }
+
     .sidebar h2 {
       text-align: center;
       margin-bottom: 20px;
     }
+
     .sidebar ul {
       list-style: none;
       padding: 0;
     }
+
     .sidebar ul li {
       padding: 10px;
       margin: 10px 0;
@@ -43,15 +53,19 @@
       text-align: center;
       font-weight: bold;
     }
+
     .sidebar ul li:hover {
       background: rgba(0, 0, 0, 0.1);
       transform: scale(1.05);
     }
+
     .container {
-      margin-left: 220px;
+      margin-left: 240px;
       padding: 40px;
       flex: 1;
+      min-width: 0;
     }
+
     .section {
       background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(12px);
@@ -63,16 +77,24 @@
       transition: transform 0.2s;
       display: flex;
       flex-direction: column;
-      align-items: center; /* Center content horizontally */
-      justify-content: center; /* Center content vertically */
+      align-items: center;
+      justify-content: center;
     }
+
     .section:hover {
       transform: scale(1.01);
     }
+
+    .section p {
+      line-height: 1.6;
+    }
+
     .candidate-list {
       list-style: none;
       padding: 0;
+      width: min(100%, 500px);
     }
+
     .candidate-item {
       background-color: rgba(0, 0, 0, 0.05);
       color: black;
@@ -83,12 +105,15 @@
       margin: 15px 0;
       text-align: center;
       cursor: pointer;
+      width: 100%;
       transition: background 0.3s, border-color 0.3s;
     }
+
     .candidate-item:hover {
       background-color: rgba(0, 123, 255, 0.2);
       border-color: #0077cc;
     }
+
     button {
       margin-top: 15px;
       background: transparent;
@@ -103,201 +128,1058 @@
       margin-left: auto;
       margin-right: auto;
     }
+
     button:hover {
       background: #0077cc;
       color: white;
     }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .hidden {
-      display: none;
+      display: none !important;
+    }
+
+    .search-row {
+      width: min(100%, 500px);
+    }
+
+    .search-row label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .search-row input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #b9c8d8;
+      border-radius: 8px;
+      font: inherit;
+      background: white;
+    }
+
+    .search-row input:focus {
+      outline: 2px solid #0077cc;
+    }
+
+    .candidate-empty {
+      color: #a12622;
+      text-align: center;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .action-row a {
+      color: #0077cc;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    #confirmation,
+    #voteSuccess {
+      text-align: center;
+    }
+
+    #confirmation p,
+    #voteSuccess p {
+      margin: 10px 0;
+    }
+
+    #voteSuccess h2 {
+      color: #15803d;
+    }
+
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      display: grid;
+      place-items: center;
+      background: #dcfce7;
+      color: #15803d;
+      border-radius: 50%;
+      font-size: 42px;
+      margin-bottom: 15px;
+    }
+
+    .student-information {
+      background: #eef5fc;
+      border: 1px solid #cbddec;
+      padding: 12px 18px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    #selectedCandidate {
+      font-size: 22px;
+      font-weight: bold;
+      color: #123a62;
+    }
+
+    #confirmVoteButton {
+      background: #15803d;
+      border-color: #15803d;
+      color: white;
+    }
+
+    #confirmVoteButton:hover {
+      background: #11652f;
+    }
+
+    #electionStatus {
+      color: #536579;
+      text-align: center;
+    }
+
+    #electionStatus.error {
+      color: #a12622;
     }
 
     @media screen and (max-width: 768px) {
+
       body {
         flex-direction: column;
       }
+
       .sidebar {
         width: 100%;
         height: auto;
         position: relative;
       }
+
       .container {
         margin-left: 0;
         padding: 20px;
       }
-    }
 
-    /* Center the voting information */
-    #confirmation, #voteSuccess {
-      text-align: center; /* Center text horizontally */
-    }
+      .section {
+        padding: 20px;
+      }
 
-    #confirmation p, #voteSuccess p {
-      margin: 10px 0; /* Add spacing between paragraphs */
     }
   </style>
+
   <link rel="stylesheet" href="/site.css" />
+
   <script src="/site.js" defer></script>
+
 </head>
 
 <body>
+
+  <!-- SIDEBAR -->
+
   <div class="sidebar">
+
     <h2>Menu</h2>
+
     <ul>
-      <li onclick="location.href='index.html'">HOME</li>
-      <li id="loginLogoutBtn" onclick="handleLoginLogout()">LOGIN</li>
-      <li onclick="location.href='/election'">ELECTION</li>
-      <li onclick="location.href='candidates.html'">CANDIDATES</li>
-      <li onclick="location.href='admin.html'">RESULTS</li>
-      <li onclick="location.href='about.html'">ABOUT US</li>
+
+      <li onclick="location.href='/index.html'">
+        HOME
+      </li>
+
+      <li id="loginLogoutBtn" onclick="finishElection()">
+        LOGOUT
+      </li>
+
+      <li onclick="location.href='/election'">
+        ELECTION
+      </li>
+
+      <li onclick="location.href='/candidates.html'">
+        CANDIDATES
+      </li>
+
+      <li onclick="location.href='/admin.html'">
+        RESULTS
+      </li>
+
+      <li onclick="location.href='/about.html'">
+        ABOUT US
+      </li>
+
     </ul>
+
   </div>
 
+  <!-- MAIN CONTAINER -->
+
   <div class="container">
+
+    <!-- ELECTION INSTRUCTIONS -->
+
     <div class="section" id="instructions">
+
       <h1>Online Student Council Election</h1>
+
       <p>
-        Welcome to the Student Council Election. Review the steps below, then choose and confirm one candidate:
+        Welcome to the Student Council Election.
+        Review the instructions below before casting your vote.
       </p>
-      <ol>
-        <li>Sign in with the code sent to the email on the official roster.</li>
-        <li>Review the candidates and select your preferred candidate.</li>
-        <li>Check your choice before confirming.</li>
-        <li>Your registration can submit one ballot. The server enforces this across browsers and devices.</li>
-      </ol>
-      <p>
-        Please ensure you have read the candidate profiles before proceeding to vote. Your vote is confidential and will contribute to the democratic process of electing the student council.
-      </p>
-      <div class="action-row">
-        <button onclick="showCandidates()">Start ballot</button>
-        <a href="/candidates.html">Review candidate profiles</a>
+
+      <div
+        class="student-information"
+        id="studentInformation"
+      >
+        Verifying your registration number...
       </div>
+
+      <ol>
+
+        <li>
+          Sign in using your registered student registration number.
+        </li>
+
+        <li>
+          Review the candidates and select your preferred candidate.
+        </li>
+
+        <li>
+          Check your choice before confirming your vote.
+        </li>
+
+        <li>
+          Each registered student can submit only one ballot.
+        </li>
+
+        <li>
+          Once your vote is recorded, you cannot sign in again
+          using the same registration number.
+        </li>
+
+        <li>
+          A confirmed vote cannot be changed.
+        </li>
+
+      </ol>
+
+      <p>
+        Please ensure you have read the candidate profiles
+        before proceeding to vote. Ballot choices are stored
+        separately from student registration records.
+      </p>
+
+      <div class="action-row">
+
+        <button
+          id="startBallotButton"
+          type="button"
+          onclick="showCandidates()"
+          disabled
+        >
+          Verifying registration...
+        </button>
+
+        <a href="/candidates.html">
+          Review candidate profiles
+        </a>
+
+      </div>
+
+      <p
+        id="electionStatus"
+        role="status"
+        aria-live="polite"
+      ></p>
+
     </div>
+
+    <!-- CANDIDATE SELECTION -->
 
     <div class="section hidden" id="candidateSelection">
+
       <h2>Select a Candidate</h2>
-      <p id="institutionLabel">Search the list, then select a candidate to preview your choice.</p>
+
+      <p id="institutionLabel">
+        Search the list and select a candidate.
+      </p>
+
       <div class="search-row">
-        <label for="ballotSearch">Search candidates</label>
-        <input id="ballotSearch" type="search" placeholder="Search by candidate name" autocomplete="off" />
-        <p id="ballotCount" aria-live="polite">Showing 4 candidates</p>
+
+        <label for="ballotSearch">
+          Search candidates
+        </label>
+
+        <input
+          id="ballotSearch"
+          type="search"
+          placeholder="Search by candidate name"
+          autocomplete="off"
+        />
+
+        <p id="ballotCount" aria-live="polite">
+          Loading candidates...
+        </p>
+
       </div>
-      <p id="noBallotMatches" class="candidate-empty hidden">No candidate matches. Try a different search.</p>
-      <ul class="candidate-list" id="candidateList"></ul>
+
+      <p
+        id="noBallotMatches"
+        class="candidate-empty hidden"
+      >
+        No candidate matches. Try a different search.
+      </p>
+
+      <ul
+        class="candidate-list"
+        id="candidateList"
+      ></ul>
+
     </div>
+
+    <!-- VOTE CONFIRMATION -->
 
     <div class="section hidden" id="confirmation">
+
       <h2>Confirm Your Vote</h2>
+
       <p id="selectedCandidate"></p>
+
       <p id="studentID"></p>
-      <button onclick="recordVote()">Confirm Vote</button>
-      <button onclick="showCandidates()">Change Vote</button>
+
+      <p>
+        Please confirm your selection carefully.
+        You cannot change your vote after submission.
+      </p>
+
+      <button
+        id="confirmVoteButton"
+        type="button"
+        onclick="recordVote()"
+      >
+        Confirm Vote
+      </button>
+
+      <button
+        id="changeVoteButton"
+        type="button"
+        onclick="showCandidates()"
+      >
+        Change Vote
+      </button>
+
     </div>
 
+    <!-- SUCCESS SCREEN -->
+
     <div class="section hidden" id="voteSuccess">
-      <h2>Vote Recorded</h2>
-      <p id="message" aria-live="polite"></p>
+
+      <div class="success-icon">
+        &#10003;
+      </div>
+
+      <h2>Vote Recorded Successfully</h2>
+
+      <p
+        id="message"
+        aria-live="polite"
+      ></p>
+
+      <p>
+        Thank you for participating in the
+        Student Council Election.
+      </p>
+
+      <p>
+        Your registration number cannot be used
+        to submit another vote.
+      </p>
+
+      <button
+        type="button"
+        onclick="finishElection()"
+      >
+        Finish and Sign Out
+      </button>
+
     </div>
+
   </div>
 
   <script>
+
     let session = null;
+
     let selectedCandidate = '';
+
     let hasVoted = false;
 
-    (async function verifyElectionSession() {
-      try {
-        const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
-        if (!response.ok) throw new Error('not signed in');
-        session = await response.json();
-        localStorage.setItem('loggedInUser', session.registrationNumber);
-        localStorage.setItem('loggedIn', 'true');
-        const statusResponse = await fetch('/api/ballot/status', { credentials: 'same-origin' });
-        const result = await statusResponse.json();
-        if (!statusResponse.ok) throw new Error(result.error || 'Roster entry is unavailable.');
-        hasVoted = Boolean(result.votedAt);
-        document.getElementById('institutionLabel').textContent = `${result.fullName} · ${result.institutionType}: ${result.institutionName}`;
-        const list = document.getElementById('candidateList');
-        result.candidates.forEach((candidate) => {
-          const item = document.createElement('li');
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'candidate-item';
-          button.textContent = candidate;
-          button.addEventListener('click', () => selectCandidate(candidate));
-          item.append(button);
-          list.append(item);
-        });
-        if (hasVoted) {
-          document.getElementById('instructions').classList.add('hidden');
-          document.getElementById('voteSuccess').classList.remove('hidden');
-          document.getElementById('message').innerText = 'A ballot has already been recorded for this registration number.';
-        }
-      } catch {
-        localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('loggedIn');
-        window.location.replace('/login.html');
-      }
-    })();
+    let sessionReady = false;
 
-    const ballotSearch = document.getElementById('ballotSearch');
-    const ballotCount = document.getElementById('ballotCount');
-    const noBallotMatches = document.getElementById('noBallotMatches');
-    ballotSearch.addEventListener('input', () => {
-      const query = ballotSearch.value.trim().toLocaleLowerCase();
+    let submittingVote = false;
+
+    let signingOut = false;
+
+    const ballotSearch =
+      document.getElementById('ballotSearch');
+
+    const ballotCount =
+      document.getElementById('ballotCount');
+
+    const noBallotMatches =
+      document.getElementById('noBallotMatches');
+
+    const startBallotButton =
+      document.getElementById('startBallotButton');
+
+    const electionStatus =
+      document.getElementById('electionStatus');
+
+    // ================================
+    // DISPLAY STATUS
+    // ================================
+
+    function showElectionStatus(
+      message,
+      isError = false
+    ) {
+
+      electionStatus.textContent = message;
+
+      electionStatus.classList.toggle(
+        'error',
+        isError
+      );
+
+    }
+
+    // ================================
+    // CLEAR LOCAL SESSION
+    // ================================
+
+    function clearLocalSession() {
+
+      try {
+
+        localStorage.removeItem('loggedInUser');
+
+        localStorage.removeItem('loggedIn');
+
+      } catch {
+
+        // Server authentication remains authoritative.
+
+      }
+
+    }
+
+    // ================================
+    // VERIFY STUDENT SESSION
+    // ================================
+
+    async function verifyElectionSession() {
+
+      try {
+
+        const response = await fetch(
+          '/api/auth/session',
+          {
+            credentials: 'same-origin'
+          }
+        );
+
+        if (response.status === 401) {
+
+          clearLocalSession();
+
+          window.location.replace('/login.html');
+
+          return;
+
+        }
+
+        if (!response.ok) {
+
+          throw new Error(
+            'Could not verify your session.'
+          );
+
+        }
+
+        session = await response.json();
+
+        if (
+          !session.authenticated ||
+          !session.registrationNumber
+        ) {
+
+          clearLocalSession();
+
+          window.location.replace('/login.html');
+
+          return;
+
+        }
+
+        // Maintain compatibility with existing site.js
+
+        try {
+
+          localStorage.setItem(
+            'loggedInUser',
+            session.registrationNumber
+          );
+
+          localStorage.setItem(
+            'loggedIn',
+            'true'
+          );
+
+        } catch {
+
+          // Continue with server authentication.
+
+        }
+
+        // Verify student roster and voting status
+
+        const statusResponse = await fetch(
+          '/api/ballot/status',
+          {
+            credentials: 'same-origin'
+          }
+        );
+
+        const result = await statusResponse.json();
+
+        if (
+          statusResponse.status === 401 ||
+          statusResponse.status === 403
+        ) {
+
+          clearLocalSession();
+
+          window.location.replace('/login.html');
+
+          return;
+
+        }
+
+        if (!statusResponse.ok) {
+
+          throw new Error(
+            result.error ||
+            'Roster entry is unavailable.'
+          );
+
+        }
+
+        hasVoted = Boolean(result.votedAt);
+
+        // Display student registration and institution
+
+        const studentDetails =
+          `Registration: ${session.registrationNumber} · ${result.institutionType}: ${result.institutionName}`;
+
+        document.getElementById(
+          'studentInformation'
+        ).textContent = studentDetails;
+
+        document.getElementById(
+          'institutionLabel'
+        ).textContent = studentDetails;
+
+        // Load candidates from backend
+
+        const list =
+          document.getElementById('candidateList');
+
+        list.replaceChildren();
+
+        if (!Array.isArray(result.candidates)) {
+
+          throw new Error(
+            'Candidate information is unavailable.'
+          );
+
+        }
+
+        result.candidates.forEach((candidate) => {
+
+          const item =
+            document.createElement('li');
+
+          const button =
+            document.createElement('button');
+
+          button.type = 'button';
+
+          button.className = 'candidate-item';
+
+          button.textContent = candidate;
+
+          button.addEventListener(
+            'click',
+            () => selectCandidate(candidate)
+          );
+
+          item.append(button);
+
+          list.append(item);
+
+        });
+
+        updateCandidateSearch();
+
+        sessionReady = true;
+
+        // Prevent students from voting again
+
+        if (hasVoted) {
+
+          showVoteSuccess(
+            'A ballot has already been recorded for this registration number.'
+          );
+
+          return;
+
+        }
+
+        startBallotButton.disabled = false;
+
+        startBallotButton.textContent =
+          'Start ballot';
+
+        showElectionStatus(
+          'Registration verified successfully.'
+        );
+
+      } catch (error) {
+
+        sessionReady = false;
+
+        startBallotButton.disabled = false;
+
+        startBallotButton.textContent =
+          'Retry verification';
+
+        showElectionStatus(
+          error.message,
+          true
+        );
+
+      }
+
+    }
+
+    // ================================
+    // CANDIDATE SEARCH
+    // ================================
+
+    function updateCandidateSearch() {
+
+      const query =
+        ballotSearch.value
+          .trim()
+          .toLocaleLowerCase();
+
       let visible = 0;
-      const ballotChoices = [...document.querySelectorAll('.candidate-item')];
+
+      const ballotChoices = [
+        ...document.querySelectorAll(
+          '.candidate-item'
+        )
+      ];
+
       ballotChoices.forEach((choice) => {
-        const matches = choice.textContent.toLocaleLowerCase().includes(query);
-        choice.closest('li').classList.toggle('hidden', !matches);
-        if (matches) visible += 1;
+
+        const matches = choice.textContent
+          .toLocaleLowerCase()
+          .includes(query);
+
+        choice.closest('li').classList.toggle(
+          'hidden',
+          !matches
+        );
+
+        if (matches) {
+
+          visible += 1;
+
+        }
+
       });
-      ballotCount.textContent = `Showing ${visible} of ${ballotChoices.length} candidates`;
-      noBallotMatches.classList.toggle('hidden', visible !== 0);
-    });
+
+      ballotCount.textContent =
+        `Showing ${visible} of ${ballotChoices.length} candidates`;
+
+      noBallotMatches.classList.toggle(
+        'hidden',
+        visible !== 0
+      );
+
+    }
+
+    ballotSearch.addEventListener(
+      'input',
+      updateCandidateSearch
+    );
+
+    // ================================
+    // SHOW CANDIDATES
+    // ================================
 
     function showCandidates() {
-      if (hasVoted) {
-        alert("You have already voted.");
+
+      if (!sessionReady) {
+
+        startBallotButton.disabled = true;
+
+        startBallotButton.textContent =
+          'Verifying registration...';
+
+        verifyElectionSession();
+
         return;
+
       }
-      document.getElementById("instructions").classList.add("hidden");
-      document.getElementById("confirmation").classList.add("hidden");
-      document.getElementById("voteSuccess").classList.add("hidden");
-      document.getElementById("candidateSelection").classList.remove("hidden");
+
+      if (hasVoted) {
+
+        alert('You have already voted.');
+
+        return;
+
+      }
+
+      if (submittingVote) {
+
+        return;
+
+      }
+
+      document.getElementById(
+        'instructions'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'confirmation'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'voteSuccess'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'candidateSelection'
+      ).classList.remove('hidden');
+
+      ballotSearch.value = '';
+
+      updateCandidateSearch();
+
     }
+
+    // ================================
+    // SELECT CANDIDATE
+    // ================================
 
     function selectCandidate(candidate) {
+
+      if (
+        !sessionReady ||
+        hasVoted ||
+        submittingVote
+      ) {
+
+        return;
+
+      }
+
       selectedCandidate = candidate;
-      document.getElementById("selectedCandidate").innerText = `You selected: ${candidate}`;
-      document.getElementById("studentID").innerText = 'One ballot is allowed for each active roster registration.';
-      document.getElementById("candidateSelection").classList.add("hidden");
-      document.getElementById("confirmation").classList.remove("hidden");
+
+      document.getElementById(
+        'selectedCandidate'
+      ).textContent =
+        `You selected: ${candidate}`;
+
+      document.getElementById(
+        'studentID'
+      ).textContent =
+        `Registration number: ${session.registrationNumber}`;
+
+      document.getElementById(
+        'candidateSelection'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'confirmation'
+      ).classList.remove('hidden');
+
     }
 
-    async function recordVote() {
-      if (hasVoted) {
-        alert("You have already voted.");
-        return;
-      }
-      const buttons = [...document.querySelectorAll('#confirmation button')];
-      buttons.forEach((btn) => { btn.disabled = true; });
-      try {
-        const response = await fetch('/api/ballot/vote', {
-          method: 'POST', credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ candidate: selectedCandidate }),
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not record your ballot.');
-        hasVoted = true;
-        document.getElementById('confirmation').classList.add('hidden');
-        document.getElementById('voteSuccess').classList.remove('hidden');
-        document.getElementById('message').innerText = result.message;
-      } catch (error) {
-        alert(error.message);
-        buttons.forEach((btn) => { btn.disabled = false; });
-      }
+    // ================================
+    // SHOW VOTE SUCCESS
+    // ================================
+
+    function showVoteSuccess(message) {
+
+      hasVoted = true;
+
+      selectedCandidate = '';
+
+      document.getElementById(
+        'instructions'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'candidateSelection'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'confirmation'
+      ).classList.add('hidden');
+
+      document.getElementById(
+        'voteSuccess'
+      ).classList.remove('hidden');
+
+      document.getElementById(
+        'message'
+      ).textContent = message;
+
     }
+
+    // ================================
+    // RECORD VOTE
+    // ================================
+
+    async function recordVote() {
+
+      if (!sessionReady) {
+
+        alert(
+          'Your registration has not been verified.'
+        );
+
+        return;
+
+      }
+
+      if (hasVoted) {
+
+        alert('You have already voted.');
+
+        return;
+
+      }
+
+      if (submittingVote) {
+
+        return;
+
+      }
+
+      if (!selectedCandidate) {
+
+        alert('Please select a candidate.');
+
+        return;
+
+      }
+
+      submittingVote = true;
+
+      const confirmButton =
+        document.getElementById(
+          'confirmVoteButton'
+        );
+
+      const changeButton =
+        document.getElementById(
+          'changeVoteButton'
+        );
+
+      confirmButton.disabled = true;
+
+      changeButton.disabled = true;
+
+      confirmButton.textContent =
+        'Recording your vote...';
+
+      try {
+
+        const response = await fetch(
+          '/api/ballot/vote',
+          {
+
+            method: 'POST',
+
+            credentials: 'same-origin',
+
+            headers: {
+              'Content-Type': 'application/json'
+            },
+
+            body: JSON.stringify({
+              candidate: selectedCandidate
+            })
+
+          }
+        );
+
+        const result = await response.json();
+
+        // Invalid or expired student session
+
+        if (response.status === 401) {
+
+          clearLocalSession();
+
+          window.location.replace('/login.html');
+
+          return;
+
+        }
+
+        // Check duplicate vote or disabled roster entry
+
+        if (response.status === 409) {
+
+          const check = await fetch(
+            '/api/ballot/status',
+            {
+              credentials: 'same-origin'
+            }
+          );
+
+          const ballotStatus = await check.json();
+
+          if (
+            check.ok &&
+            ballotStatus.votedAt
+          ) {
+
+            showVoteSuccess(
+              'A ballot has already been recorded for this registration number.'
+            );
+
+            return;
+
+          }
+
+          throw new Error(
+            result.error ||
+            'Your roster entry is unavailable.'
+          );
+
+        }
+
+        // Handle other server errors
+
+        if (!response.ok) {
+
+          throw new Error(
+            result.error ||
+            'Could not record your ballot.'
+          );
+
+        }
+
+        // Display successful vote
+
+        showVoteSuccess(
+          result.message ||
+          'Your vote has been recorded successfully.'
+        );
+
+      } catch (error) {
+
+        alert(error.message);
+
+      } finally {
+
+        submittingVote = false;
+
+        if (!hasVoted) {
+
+          confirmButton.disabled = false;
+
+          changeButton.disabled = false;
+
+          confirmButton.textContent =
+            'Confirm Vote';
+
+        }
+
+      }
+
+    }
+
+    // ================================
+    // FINISH ELECTION AND LOGOUT
+    // ================================
+
+    async function finishElection() {
+
+      if (signingOut || submittingVote) {
+
+        return;
+
+      }
+
+      signingOut = true;
+
+      try {
+
+        const response = await fetch(
+          '/api/auth/logout',
+          {
+
+            method: 'POST',
+
+            credentials: 'same-origin'
+
+          }
+        );
+
+        if (!response.ok) {
+
+          throw new Error(
+            'Could not sign out. Please try again.'
+          );
+
+        }
+
+        clearLocalSession();
+
+        session = null;
+
+        sessionReady = false;
+
+        window.location.replace('/login.html');
+
+      } catch (error) {
+
+        alert(error.message);
+
+      } finally {
+
+        signingOut = false;
+
+      }
+
+    }
+
+    // ================================
+    // INITIALIZE ELECTION PAGE
+    // ================================
+
+    verifyElectionSession();
+
   </script>
+
 </body>
 </html>
