@@ -6,7 +6,7 @@ Live app: [serverelectioncouncil.vercel.app](https://serverelectioncouncil.verce
 Render backend: [student-election-council-vu.onrender.com](https://student-election-council-vu.onrender.com)
 
 ## Features
-
+-"anyname" is the admin password and after admin signing and fill ur names u can participate 
 - Student sign-in asks for the student’s roster email and sends one OTP only after the registration number, institution, and email all match the admin-maintained roster. No SMS provider or phone OTP is used because the project has no budget for paid SMS delivery.
 - Students choose a college/university category and type the institution name in the sign-in field. Roster institution names appear as suggestions, and the typed name is checked against the official record without case sensitivity.
 - Registration numbers and student emails are unique in the server database. OTP requests must match the official roster’s registration number and institution; students cannot choose a replacement email at sign-in.
