@@ -1,42 +1,244 @@
 (() => {
-  const loginButton = document.getElementById('loginLogoutBtn');
-  const currentPath = window.location.pathname.replace(/\/$/, '');
 
-  document.querySelectorAll('.sidebar li[onclick]').forEach((item) => {
-    const target = item.getAttribute('onclick')?.match(/location\.href=['"]([^'"]+)/)?.[1];
-    if (target && (currentPath === target.replace(/\.html$/, '') || currentPath.endsWith(target))) {
-      item.setAttribute('aria-current', 'page');
-    }
-  });
+  'use strict';
 
-  async function refreshLoginButton() {
-    if (!loginButton) return;
-    try {
-      const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
-      loginButton.textContent = response.ok ? 'LOGOUT' : 'LOGIN';
-      if (response.ok) {
-        const session = await response.json();
-        localStorage.setItem('loggedInUser', session.registrationNumber);
-        localStorage.setItem('loggedIn', 'true');
+  const loginButton =
+    document.getElementById('loginLogoutBtn');
+
+  const currentPath =
+    window.location.pathname.replace(/\/$/, '');
+
+  let authenticated = false;
+
+  let signingOut = false;
+
+  // ================================
+  // ACTIVE NAVIGATION
+  // ================================
+
+  document.querySelectorAll('.sidebar li[onclick]')
+    .forEach((item) => {
+
+      const target = item
+        .getAttribute('onclick')
+        ?.match(/location\.href\s*=\s*['"]([^'"]+)/)?.[1];
+
+      if (!target) return;
+
+      const targetPath = new URL(
+        target,
+        window.location.origin
+      ).pathname.replace(/\/$/, '');
+
+      if (
+        currentPath === targetPath ||
+        currentPath === targetPath.replace(/\.html$/, '')
+      ) {
+
+        item.setAttribute('aria-current', 'page');
+
       }
+
+    });
+
+  // ================================
+  // CLEAR LOCAL SESSION
+  // ================================
+
+  function clearSession() {
+
+    authenticated = false;
+
+    try {
+
+      localStorage.removeItem('loggedInUser');
+
+      localStorage.removeItem('loggedIn');
+
     } catch {
-      loginButton.textContent = localStorage.getItem('loggedInUser') ? 'LOGOUT' : 'LOGIN';
+
+      // Browser storage may be unavailable.
+
     }
+
   }
 
-  window.handleLoginLogout = async function handleLoginLogout() {
-    if (loginButton?.textContent === 'LOGOUT') {
-      try {
-        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-      } finally {
-        localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('loggedIn');
-        window.location.assign('/login.html');
-      }
-      return;
+  // ================================
+  // SAVE LOCAL SESSION
+  // ================================
+
+  function saveSession(registrationNumber) {
+
+    authenticated = true;
+
+    try {
+
+      localStorage.setItem(
+        'loggedInUser',
+        registrationNumber
+      );
+
+      localStorage.setItem(
+        'loggedIn',
+        'true'
+      );
+
+    } catch {
+
+      // Server session remains authoritative.
+
     }
-    window.location.assign('/login.html');
-  };
+
+  }
+
+  // ================================
+  // VERIFY LOGIN STATUS
+  // ================================
+
+  async function refreshLoginButton() {
+
+    if (!loginButton) return;
+
+    try {
+
+      const response = await fetch(
+        '/api/auth/session',
+        {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        }
+      );
+
+      if (!response.ok) {
+
+        clearSession();
+
+        loginButton.textContent = 'LOGIN';
+
+        return;
+
+      }
+
+      const session = await response.json();
+
+      if (
+        session.authenticated &&
+        session.registrationNumber
+      ) {
+
+        saveSession(session.registrationNumber);
+
+        loginButton.textContent = 'LOGOUT';
+
+      } else {
+
+        clearSession();
+
+        loginButton.textContent = 'LOGIN';
+
+      }
+
+    } catch (error) {
+
+      clearSession();
+
+      loginButton.textContent = 'LOGIN';
+
+      console.error(
+        'Session verification failed:',
+        error
+      );
+
+    }
+
+  }
+
+  // ================================
+  // LOGIN AND LOGOUT HANDLER
+  // ================================
+
+  window.handleLoginLogout =
+    async function handleLoginLogout() {
+
+      if (signingOut) return;
+
+      if (!authenticated) {
+
+        window.location.assign('/login.html');
+
+        return;
+
+      }
+
+      signingOut = true;
+
+      if (loginButton) {
+
+        loginButton.textContent = 'SIGNING OUT...';
+
+      }
+
+      try {
+
+        const response = await fetch(
+          '/api/auth/logout',
+          {
+
+            method: 'POST',
+
+            credentials: 'same-origin'
+
+          }
+        );
+
+        if (!response.ok) {
+
+          throw new Error(
+            'Could not sign out. Please try again.'
+          );
+
+        }
+
+        clearSession();
+
+        window.location.replace('/login.html');
+
+      } catch (error) {
+
+        alert(error.message);
+
+        if (loginButton) {
+
+          loginButton.textContent = 'LOGOUT';
+
+        }
+
+      } finally {
+
+        signingOut = false;
+
+      }
+
+    };
+
+  // ================================
+  // CHECK SESSION ON PAGE LOAD
+  // ================================
 
   refreshLoginButton();
+
+  // ================================
+  // CHECK SESSION ON BACK NAVIGATION
+  // ================================
+
+  window.addEventListener('pageshow', (event) => {
+
+    if (event.persisted) {
+
+      refreshLoginButton();
+
+    }
+
+  });
+
 })();
